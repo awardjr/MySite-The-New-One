@@ -4,10 +4,10 @@
 	import { enhance } from '$app/forms';
 	import { pendingForm } from '#lib/pendingForm.svelte.js';
 	import { trackChanges } from '#lib/unsavedChanges.js';
-	import CKEditor from '#lib/components/admin/CKEditor.svelte';
 	import FormRow from '#lib/components/admin/FormRow.svelte';
 	import FormStatus from '#lib/components/admin/FormStatus.svelte';
 	import ImageUploadField from '#lib/components/admin/ImageUploadField.svelte';
+	import RichTextEditor from '#lib/components/admin/RichTextEditor.svelte';
 	import SubmitButton from '#lib/components/admin/SubmitButton.svelte';
 	import type { PostFields } from '#lib/server/content.js';
 
@@ -69,9 +69,9 @@
 		></textarea>
 	</FormRow>
 
-	<CKEditor bind:value={fields.content} id="content" label="Content" name="content" />
+	<RichTextEditor bind:value={fields.content} id="content" label="Content" name="content" />
 
-	<label class="flex items-center gap-2 text-sm text-field-label">
+	<label class="flex items-center gap-2 text-base text-field-label">
 		<input
 			bind:checked={fields.draft}
 			class="rounded border-field-border"

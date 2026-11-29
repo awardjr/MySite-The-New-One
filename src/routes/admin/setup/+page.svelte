@@ -23,7 +23,7 @@
 <section class="mx-auto flex max-w-md flex-col justify-center py-16">
 	{#if form?.success && form.recoveryKey}
 		<h1 class="text-2xl font-bold tracking-tight text-heading">Admin Account Created</h1>
-		<p class="mt-1 text-sm text-copy">
+		<p class="mt-1 text-base text-copy">
 			Your admin account has been configured with username
 			<strong class="text-heading">{form.username}</strong>
 			and email <strong class="text-heading">{form.email}</strong>.
@@ -39,9 +39,9 @@
 		</a>
 	{:else}
 		<h1 class="text-2xl font-bold tracking-tight text-heading">Create Admin Account</h1>
-		<p class="mt-1 text-sm text-muted">
+		<p class="mt-1 text-base text-muted">
 			Set up your admin credentials to manage and secure the <code
-				class="rounded bg-code px-1 py-0.5 font-mono text-xs">/admin</code
+				class="rounded bg-code px-1 py-0.5 font-mono text-base">/admin</code
 			> site.
 		</p>
 

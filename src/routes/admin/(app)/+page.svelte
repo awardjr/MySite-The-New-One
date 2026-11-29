@@ -11,7 +11,7 @@
 	{#each adminSections as section (section.href)}
 		<a href={section.href} class="card card-interactive block p-4">
 			<h2 class="font-semibold text-card-heading">{section.label}</h2>
-			<p class="mt-1 text-sm text-card-copy">{section.description}</p>
+			<p class="mt-1 text-base text-card-copy">{section.description}</p>
 		</a>
 	{/each}
 </div>

@@ -18,11 +18,11 @@
 
 <div class="card p-5 {className}">
 	<div class="flex items-center justify-between">
-		<span class="text-sm font-bold uppercase tracking-wider text-card-meta">Backup Codes</span>
+		<span class="text-base font-bold uppercase tracking-wider text-card-meta">Backup Codes</span>
 		<button
 			type="button"
 			onclick={copyCodes}
-			class="text-sm font-semibold text-card-action hover:text-card-heading transition-colors"
+			class="text-base font-semibold text-card-action hover:text-card-heading transition-colors"
 		>
 			{copied ? 'Copied!' : 'Copy codes'}
 		</button>

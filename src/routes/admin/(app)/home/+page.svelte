@@ -80,7 +80,7 @@
 			bind:value={introParagraphs}
 			oninput={clearSaved}
 			rows="8"
-			class="input font-mono text-sm"></textarea>
+			class="input font-mono text-base"></textarea>
 	</FormRow>
 
 	<FeaturedPicker

@@ -18,11 +18,11 @@
 
 <section class="mx-auto flex max-w-sm flex-col justify-center py-16">
 	<h1 class="text-2xl font-bold tracking-tight text-heading">Set New Password</h1>
-	<p class="mt-1 text-sm text-muted">Choose a new password for your admin account</p>
+	<p class="mt-1 text-base text-muted">Choose a new password for your admin account</p>
 
 	{#if !data.valid}
 		<div class="card mt-6 p-6">
-			<p class="text-sm text-error">This password reset link is invalid or has expired.</p>
+			<p class="text-base text-error">This password reset link is invalid or has expired.</p>
 			<a
 				href={resolve('admin/forgot-password')}
 				class="btn-primary mt-4 inline-block w-full text-center"

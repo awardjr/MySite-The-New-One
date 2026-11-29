@@ -26,14 +26,14 @@
 
 <section class="mx-auto flex max-w-md flex-col justify-center py-16">
 	<h1 class="text-2xl font-bold tracking-tight text-heading">Reset Password</h1>
-	<p class="mt-1 text-sm text-muted">Choose how you would like to reset your admin password.</p>
+	<p class="mt-1 text-base text-muted">Choose how you would like to reset your admin password.</p>
 
 	<div class="mt-6 grid grid-cols-2 gap-2 rounded-lg border border-card-border bg-page p-1">
 		{#each tabs as tab (tab.id)}
 			<button
 				type="button"
 				onclick={() => (activeTab = tab.id)}
-				class="rounded-md py-1.5 text-sm transition-colors {activeTab === tab.id
+				class="rounded-md py-1.5 text-base transition-colors {activeTab === tab.id
 					? 'bg-card font-semibold text-heading shadow-sm'
 					: 'font-medium text-muted hover:text-heading'}"
 			>
@@ -45,13 +45,13 @@
 	<div class="card mt-6 p-6">
 		{#if activeTab === 'email'}
 			<h2 class="text-base font-semibold text-heading">Email a Reset Link</h2>
-			<p class="mt-1 text-xs text-muted">
+			<p class="mt-1 text-base text-muted">
 				Enter your admin username or email address and we will send a password reset link to your
 				email.
 			</p>
 
 			{#if form?.emailSent}
-				<div class="mt-4 rounded-lg border border-card-border bg-page p-4 text-sm text-success">
+				<div class="mt-4 rounded-lg border border-card-border bg-page p-4 text-base text-success">
 					If the username or email address matches our records, a password reset link has been
 					dispatched. Please check your inbox (and server logs).
 				</div>
@@ -80,12 +80,12 @@
 			{/if}
 		{:else}
 			<h2 class="text-base font-semibold text-heading">Reset with Emergency Code</h2>
-			<p class="mt-1 text-xs text-muted">
+			<p class="mt-1 text-base text-muted">
 				Enter the 16-character recovery code generated when your account was configured.
 			</p>
 
 			{#if form?.passwordReset && form.newRecoveryKey}
-				<p class="mt-4 text-sm text-success">
+				<p class="mt-4 text-base text-success">
 					Your password was updated. The recovery code you used no longer works.
 				</p>
 

@@ -34,7 +34,7 @@
 		<a
 			href={resolve('/')}
 			onclick={closeMobileMenu}
-			class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-menu-border px-3 py-1.5 text-xs whitespace-nowrap sm:text-sm font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+			class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-menu-border px-3 py-1.5 text-base whitespace-nowrap font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
 			><span aria-hidden="true">←</span> Back to site</a
 		>
 
@@ -60,7 +60,7 @@
 			<form method="POST" action={resolve('admin/logout')} class="hidden sm:block">
 				<button
 					type="submit"
-					class="rounded-lg border border-menu-border px-3 py-1.5 text-xs whitespace-nowrap sm:text-sm text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+					class="rounded-lg border border-menu-border px-3 py-1.5 text-base whitespace-nowrap text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
 				>
 					Log out
 				</button>
@@ -80,7 +80,7 @@
 			<a
 				href={resolve('/')}
 				onclick={closeMobileMenu}
-				class="inline-flex items-center gap-1.5 rounded-lg border border-menu-border px-3 py-2 text-sm font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+				class="inline-flex items-center gap-1.5 rounded-lg border border-menu-border px-3 py-2 text-base font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
 				><span aria-hidden="true">←</span> Back to site</a
 			>
 
@@ -90,7 +90,7 @@
 					<a
 						href={item.href}
 						onclick={closeMobileMenu}
-						class="rounded-lg px-3 py-2 text-sm transition-colors {isActive
+						class="rounded-lg px-3 py-2 text-base transition-colors {isActive
 							? 'bg-nav-active font-semibold text-heading'
 							: 'text-nav-text hover:bg-nav-surface-hover hover:text-admin-nav-hover'}"
 					>
@@ -104,7 +104,7 @@
 				>
 					<button
 						type="submit"
-						class="w-full rounded-lg border border-menu-border px-3 py-2 text-left text-sm text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+						class="w-full rounded-lg border border-menu-border px-3 py-2 text-left text-base text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
 					>
 						Log out
 					</button>

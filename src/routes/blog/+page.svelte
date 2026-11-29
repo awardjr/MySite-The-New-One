@@ -47,7 +47,7 @@
 						{post.title}
 					</h2>
 
-					<p class="mt-3 text-sm text-card-copy sm:text-lg">
+					<p class="mt-3 text-base text-card-copy sm:text-lg">
 						{post.preview}
 					</p>
 

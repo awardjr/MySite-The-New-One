@@ -6,7 +6,7 @@
 </script>
 
 <section class="flex flex-col items-center py-16 text-center sm:py-24">
-	<p class="text-sm font-semibold tracking-wider text-eyebrow uppercase">Error {page.status}</p>
+	<p class="text-base font-semibold tracking-wider text-eyebrow uppercase">Error {page.status}</p>
 	<h1 class="mt-2 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
 		{notFound ? 'HUH?' : 'Uh, What?'}
 	</h1>

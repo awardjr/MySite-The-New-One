@@ -46,7 +46,7 @@
 			/>
 
 			<div class="space-y-2 rounded-lg border border-form-border-subtle p-2">
-				<p class="text-xs font-medium text-form-hint">Mode Scores</p>
+				<p class="text-base font-medium text-form-hint">Mode Scores</p>
 				{#each machine.modeScores as modeScore, j (j)}
 					<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
 						<input
@@ -64,11 +64,7 @@
 						</button>
 					</div>
 				{/each}
-				<button
-					type="button"
-					onclick={() => addModeScore(machine)}
-					class="btn-add px-3 py-1.5 text-xs"
-				>
+				<button type="button" onclick={() => addModeScore(machine)} class="btn-add px-3 py-1.5">
 					+ Add Mode Score
 				</button>
 			</div>

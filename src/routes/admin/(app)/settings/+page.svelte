@@ -108,7 +108,7 @@
 	<SettingsSection title="Change Password">
 		{#snippet description()}
 			Update the password used to sign in to <code
-				class="rounded bg-code px-1.5 py-0.5 font-mono text-sm text-heading">/admin</code
+				class="rounded bg-code px-1.5 py-0.5 font-mono text-base text-heading">/admin</code
 			>.
 		{/snippet}
 
@@ -142,7 +142,7 @@
 	<SettingsSection title="Two-Factor Authentication">
 		{#snippet badge()}
 			<span
-				class="rounded-full bg-badge px-2.5 py-0.5 text-sm font-semibold {data.twoFactorEnabled
+				class="rounded-full bg-badge px-2.5 py-0.5 text-base font-semibold {data.twoFactorEnabled
 					? 'text-success'
 					: 'text-muted'}"
 			>

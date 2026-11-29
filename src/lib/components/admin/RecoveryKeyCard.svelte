@@ -30,11 +30,11 @@
 
 <div class="card p-5 {className}">
 	<div class="flex items-center justify-between">
-		<span class="text-sm font-bold uppercase tracking-wider text-card-meta">{title}</span>
+		<span class="text-base font-bold uppercase tracking-wider text-card-meta">{title}</span>
 		<button
 			type="button"
 			onclick={copyRecoveryKey}
-			class="text-sm font-semibold text-card-action hover:text-card-heading transition-colors"
+			class="text-base font-semibold text-card-action hover:text-card-heading transition-colors"
 		>
 			{copied ? 'Copied!' : 'Copy code'}
 		</button>

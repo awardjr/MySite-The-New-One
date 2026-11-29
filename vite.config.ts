@@ -48,24 +48,16 @@ export default defineConfig({
 				mode: 'auto',
 				directives: {
 					'default-src': ['self'],
-					'script-src': ['self'],
-					'style-src': ['self', 'unsafe-inline'],
+					'script-src': ['self', 'strict-dynamic'],
+					'style-src': ['self', 'unsafe-inline', 'https:'],
 					'img-src': ['self', 'data:', 'https:'],
-					'font-src': ['self', 'data:'],
-					'connect-src': ['self', 'https://public.api.bsky.app'],
-					'frame-src': [
-						'https://www.youtube.com',
-						'https://player.vimeo.com',
-						'https://www.dailymotion.com',
-						'https://geo.dailymotion.com',
-						'https://open.spotify.com',
-						'https://player.twitch.tv',
-						'https://clips.twitch.tv',
-						'https://embed.bsky.app'
-					],
+					'media-src': ['self', 'data:', 'https:'],
+					'font-src': ['self', 'data:', 'https:'],
+					'connect-src': ['self', 'https:'],
+					'frame-src': ['https:'],
 					'frame-ancestors': ['none'],
 					'base-uri': ['self'],
-					'form-action': ['self']
+					'form-action': ['self', 'https:']
 				}
 			}
 		})

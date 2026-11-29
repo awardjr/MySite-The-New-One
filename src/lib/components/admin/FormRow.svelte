@@ -11,10 +11,10 @@
 
 <div class="space-y-1">
 	{#if label}
-		<label for={id} class="text-sm font-medium text-field-label">{label}</label>
+		<label for={id} class="text-base font-medium text-field-label">{label}</label>
 	{/if}
 	{@render children()}
 	{#if hint}
-		<p class="text-xs text-form-hint">{hint}</p>
+		<p class="text-base text-form-hint">{hint}</p>
 	{/if}
 </div>

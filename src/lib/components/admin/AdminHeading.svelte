@@ -10,5 +10,5 @@
 
 <h1 class="text-2xl font-bold tracking-tight text-heading">{title}</h1>
 {#if children}
-	<p class="mt-1 text-sm text-muted">{@render children()}</p>
+	<p class="mt-1 text-base text-muted">{@render children()}</p>
 {/if}

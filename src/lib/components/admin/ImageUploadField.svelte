@@ -43,7 +43,14 @@
 </script>
 
 <FormRow {id} {label}>
-	<input {id} {name} bind:value oninput={() => onchange?.()} {placeholder} class="input text-sm" />
+	<input
+		{id}
+		{name}
+		bind:value
+		oninput={() => onchange?.()}
+		{placeholder}
+		class="input text-base"
+	/>
 
 	<div class="flex flex-wrap items-center gap-3">
 		<input
@@ -51,15 +58,15 @@
 			type="file"
 			accept={Object.keys(UPLOAD_IMAGE_TYPES).join(',')}
 			onchange={handleFileChange}
-			class="text-xs text-form-muted file:mr-3 file:rounded-lg file:border-0 file:bg-file-button file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-file-button-text hover:file:bg-file-button-hover"
+			class="text-base text-form-muted file:mr-3 file:rounded-lg file:border-0 file:bg-file-button file:px-3 file:py-1.5 file:text-base file:font-medium file:text-file-button-text hover:file:bg-file-button-hover"
 		/>
 		{#if uploading}
-			<span class="text-xs text-form-hint">Uploading…</span>
+			<span class="text-base text-form-hint">Uploading…</span>
 		{/if}
 	</div>
 
 	{#if error}
-		<p class="text-xs text-error">{error}</p>
+		<p class="text-base text-error">{error}</p>
 	{/if}
 
 	{#if value}

@@ -12,6 +12,9 @@
 		<a href={resolve('privacy')} class="transition-colors hover:text-heading hover:underline">
 			Privacy
 		</a>
+		<a href={resolve('licenses')} class="transition-colors hover:text-heading hover:underline">
+			Licenses
+		</a>
 		<p>© {year}{siteName ? ` ${siteName}` : ''}</p>
 	</div>
 </footer>

@@ -21,21 +21,19 @@ describe('uploadImage', () => {
 		expect((init?.body as FormData).get('file')).toBeInstanceOf(File);
 	});
 
-	it('shows the error the server gave', async () => {
+	it("shows the server's error, or a generic message without a usable answer", async () => {
 		respondWith('{"error":"Image is too large (max 5 MB)."}', 400);
 		await expect(uploadImage(file)).rejects.toThrow('Image is too large (max 5 MB).');
-	});
 
-	it.each([
-		['a non-JSON response', 'gateway error', 502],
-		['no usable path or error', '{"error":{"code":1}}', 200],
-		['a path on a failed response', '{"path":"/uploads/a.png"}', 500]
-	])('falls back to a generic message for %s', async (_name, body, status) => {
-		respondWith(body, status);
-		await expect(uploadImage(file)).rejects.toThrow(/^Upload failed\.$/);
-	});
+		for (const [body, status] of [
+			['gateway error', 502],
+			['{"error":{"code":1}}', 200],
+			['{"path":"/uploads/a.png"}', 500]
+		] as const) {
+			respondWith(body, status);
+			await expect(uploadImage(file), body).rejects.toThrow(/^Upload failed\.$/);
+		}
 
-	it('reports a network failure', async () => {
 		vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
 		await expect(uploadImage(file)).rejects.toThrow(/^Upload failed\.$/);
 	});

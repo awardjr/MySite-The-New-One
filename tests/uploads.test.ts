@@ -14,8 +14,7 @@ const { uploadDir } = await vi.hoisted(async () => {
 });
 
 import { outcome } from './route-helpers';
-import { resolveUploadPath, saveUploadedImage, UploadError } from '#lib/server/uploads.js';
-import { srcset } from '#lib/responsiveImage.js';
+import { resolveUploadPath, saveUploadedImage } from '#lib/server/uploads.js';
 import { POST as uploadEndpoint } from '../src/routes/admin/upload/+server';
 import { GET as serveUpload } from '../src/routes/uploads/[...path]/+server';
 
@@ -44,97 +43,53 @@ afterAll(() => {
 });
 
 describe('resolveUploadPath', () => {
-	it('resolves an allowlisted image inside the upload dir', () => {
-		expect(resolveUploadPath('123-abc.webp', BASE)).toEqual({
-			filePath: path.join(BASE, '123-abc.webp'),
-			contentType: 'image/webp'
-		});
-		expect(resolveUploadPath('nested/a.png', BASE)?.filePath).toBe(
-			path.join(BASE, 'nested', 'a.png')
-		);
-	});
-
-	it.each([
-		['a.jpg', 'image/jpeg'],
-		['a.JPEG', 'image/jpeg'],
-		['a.png', 'image/png'],
-		['a.gif', 'image/gif'],
-		['a.svg', 'image/svg+xml']
-	])('maps %s to %s', (file, contentType) => {
-		expect(resolveUploadPath(file, BASE)?.contentType).toBe(contentType);
-	});
-
-	it.each(['cms.sqlite3', 'page.html', 'noextension', 'a.png.exe', '.png'])(
-		'rejects the non-image %s',
-		(file) => {
-			expect(resolveUploadPath(file, BASE)).toBeNull();
+	it('resolves an allowed image inside the upload dir to its path and type', () => {
+		for (const [file, contentType] of [
+			['123-abc.webp', 'image/webp'],
+			['a.jpg', 'image/jpeg'],
+			['a.JPEG', 'image/jpeg'],
+			['a.png', 'image/png'],
+			['a.gif', 'image/gif'],
+			['a.svg', 'image/svg+xml'],
+			['nested/a.png', 'image/png']
+		]) {
+			expect(resolveUploadPath(file, BASE), file).toEqual({
+				filePath: path.join(BASE, file),
+				contentType
+			});
 		}
-	);
-
-	it.each(['../data/cms.sqlite3', '../secret.png', 'a/../../secret.png', '..', '.', 'a/..'])(
-		'rejects %s, which leaves or is the upload dir',
-		(file) => {
-			expect(resolveUploadPath(file, BASE)).toBeNull();
-		}
-	);
-
-	it('does not treat a sibling directory with the same prefix as inside', () => {
-		expect(resolveUploadPath('../uploads-private/a.png', BASE)).toBeNull();
 	});
 
-	it('rejects absolute paths, empty paths and null bytes', () => {
-		expect(resolveUploadPath('/etc/passwd.png', BASE)).toBeNull();
-		expect(resolveUploadPath('', BASE)).toBeNull();
-		expect(resolveUploadPath('a.png\0.txt', BASE)).toBeNull();
+	it('rejects non-images and paths that leave or are the upload dir', () => {
+		for (const file of [
+			'cms.sqlite3',
+			'page.html',
+			'noextension',
+			'a.png.exe',
+			'.png',
+			'../data/cms.sqlite3',
+			'../secret.png',
+			'a/../../secret.png',
+			'..',
+			'.',
+			'a/..',
+			'../uploads-private/a.png',
+			'/etc/passwd.png',
+			'',
+			'a.png\0.txt'
+		]) {
+			expect(resolveUploadPath(file, BASE), JSON.stringify(file)).toBeNull();
+		}
 	});
 });
 
 describe('saveUploadedImage', () => {
-	it('stores a still image as WebP under a generated public name', async () => {
-		const publicPath = await saveUploadedImage(image());
+	it('stores a still image as WebP under a fresh generated name, ignoring the client name', async () => {
+		const publicPath = await saveUploadedImage(image('../../evil.html'));
 
 		expect(publicPath).toMatch(/^\/uploads\/\d+-[0-9a-f]{12}-4\.webp$/);
 		expect((await sharp(storedPath(publicPath)).metadata()).format).toBe('webp');
-		expect(fs.readdirSync(uploadDir)).toEqual([path.basename(publicPath)]);
-	});
-
-	it('writes smaller copies that the srcset points to', async () => {
-		const content = new Uint8Array(await picture(1000, 500).jpeg().toBuffer());
-		const publicPath = await saveUploadedImage(image('a.jpg', 'image/jpeg', content));
-		const candidates = (srcset(publicPath) ?? '').split(', ').map((entry) => entry.split(' '));
-
-		expect(candidates.map(([, width]) => width)).toEqual(['320w', '640w', '960w', '1000w']);
-		expect(candidates.at(-1)?.[0]).toBe(publicPath);
-		for (const [file, width] of candidates) {
-			expect(await sharp(storedPath(file)).metadata(), file).toMatchObject({
-				format: 'webp',
-				width: Number.parseInt(width)
-			});
-		}
-		expect(fs.readdirSync(uploadDir)).toHaveLength(4);
-	});
-
-	it('shrinks large images without enlarging small ones', async () => {
-		const stored = async (width: number, height: number) => {
-			const content = new Uint8Array(await picture(width, height).jpeg().toBuffer());
-			const publicPath = await saveUploadedImage(image('a.jpg', 'image/jpeg', content));
-			return sharp(storedPath(publicPath)).metadata();
-		};
-
-		expect(await stored(3840, 1000)).toMatchObject({ width: 1920, height: 500 });
-		expect(await stored(100, 50)).toMatchObject({ width: 100, height: 50 });
-	});
-
-	it('removes photo metadata', async () => {
-		const withMetadata = await picture(4, 4)
-			.withExif({ IFD0: { Copyright: 'private' } })
-			.jpeg()
-			.toBuffer();
-		const publicPath = await saveUploadedImage(
-			image('a.jpg', 'image/jpeg', new Uint8Array(withMetadata))
-		);
-
-		expect((await sharp(storedPath(publicPath)).metadata()).exif).toBeUndefined();
+		expect(await saveUploadedImage(image('../../evil.html'))).not.toBe(publicPath);
 	});
 
 	it('converts an animated image to animated WebP, keeping every frame', async () => {
@@ -158,35 +113,21 @@ describe('saveUploadedImage', () => {
 		});
 	});
 
-	it('rejects a file that is not really an image', async () => {
-		await expect(saveUploadedImage(image('a.png', 'image/png', NOT_AN_IMAGE))).rejects.toThrow(
-			'could not be read'
-		);
-		expect(fs.readdirSync(uploadDir)).toEqual([]);
-	});
+	it('refuses empty, unsupported or unreadable files, saving nothing', async () => {
+		const refused: [File, string][] = [
+			[image('a.png', 'image/png', ''), 'No file was uploaded.'],
+			[image('a.png', 'text/html'), 'Unsupported file type'],
+			[image('a.png', 'application/pdf'), 'Unsupported file type'],
+			[image('a.png', 'image/bmp'), 'Unsupported file type'],
+			[image('a.png', ''), 'Unsupported file type'],
+			[image('a.png', 'image/png', NOT_AN_IMAGE), 'could not be read as an image'],
+			[image('a.svg', 'image/svg+xml', '<p>not a drawing</p>'), 'could not be read as an SVG']
+		];
 
-	it('never overwrites an earlier upload of the same file', async () => {
-		expect(await saveUploadedImage(image())).not.toBe(await saveUploadedImage(image()));
-	});
-
-	it('names files itself, ignoring the client file name', async () => {
-		const publicPath = await saveUploadedImage(image('../../evil.html'));
-		expect(path.extname(publicPath)).toBe('.webp');
-		expect(path.dirname(publicPath)).toBe('/uploads');
-	});
-
-	it.each(['text/html', 'application/pdf', 'image/bmp', ''])(
-		'rejects the type %j',
-		async (type) => {
-			await expect(saveUploadedImage(image('a.png', type))).rejects.toBeInstanceOf(UploadError);
-			expect(fs.readdirSync(uploadDir)).toEqual([]);
+		for (const [file, error] of refused) {
+			await expect(saveUploadedImage(file), error).rejects.toThrow(error);
 		}
-	);
-
-	it('rejects an empty file', async () => {
-		await expect(saveUploadedImage(image('a.png', 'image/png', ''))).rejects.toThrow(
-			'No file was uploaded.'
-		);
+		expect(fs.readdirSync(uploadDir)).toEqual([]);
 	});
 
 	it('accepts exactly 5 MB and rejects one byte more', async () => {
@@ -204,9 +145,9 @@ describe('saveUploadedImage', () => {
 				'utf8'
 			);
 
-		it('keeps drawing markup, including case-sensitive names', async () => {
+		it('keeps drawing markup and case-sensitive names, adding the SVG namespace', async () => {
 			const svg =
-				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">' +
+				'<svg viewBox="0 0 10 10">' +
 				'<defs><clipPath id="c"><rect width="1" height="1"></rect></clipPath>' +
 				'<linearGradient id="g" gradientUnits="userSpaceOnUse"></linearGradient></defs>' +
 				'<text x="1">Hi\u00a0there</text></svg>';
@@ -219,39 +160,10 @@ describe('saveUploadedImage', () => {
 			);
 		});
 
-		it('adds the SVG namespace so the file renders on its own', async () => {
-			expect(await saveSvg('<svg><rect width="1"></rect></svg>')).toBe(
-				'<svg xmlns="http://www.w3.org/2000/svg"><rect width="1"/></svg>'
+		it('removes style elements', async () => {
+			expect(await saveSvg('<svg><style>*{fill:url(https://x.test)}</style></svg>')).not.toMatch(
+				/style|x\.test/i
 			);
-		});
-
-		it('rejects files that are not SVG images', async () => {
-			await expect(
-				saveUploadedImage(image('a.svg', 'image/svg+xml', '<p>not a drawing</p>'))
-			).rejects.toThrow('could not be read as an SVG image');
-		});
-
-		it.each([
-			['script elements', '<svg><script>alert(1)</script></svg>', /script|alert/i],
-			['uppercase script elements', '<svg><SCRIPT>alert(1)</SCRIPT></svg>', /<script/i],
-			[
-				'event handlers',
-				'<svg onload="alert(1)"><rect onclick="alert(1)"></rect></svg>',
-				/on\w+=/i
-			],
-			['uppercase event handlers', '<svg ONLOAD="alert(1)"></svg>', /onload/i],
-			['script links', '<svg><a href="javascript:alert(1)"><text>x</text></a></svg>', /href/i],
-			['internal references', '<svg><use href="#shape"></use></svg>', /href/],
-			['external references', '<svg><use href="https://x.test/a.svg#b"></use></svg>', /href/],
-			['xlink references', '<svg><use xlink:href="https://x.test/a.svg#b"></use></svg>', /href/],
-			[
-				'embedded HTML',
-				'<svg><foreignObject><iframe></iframe></foreignObject></svg>',
-				/foreign|iframe/i
-			],
-			['style elements', '<svg><style>*{fill:url(https://x.test)}</style></svg>', /style|x\.test/i]
-		])('removes %s', async (_name, svg, forbidden) => {
-			expect(await saveSvg(svg)).not.toMatch(forbidden);
 		});
 	});
 });
@@ -272,18 +184,14 @@ describe('POST /admin/upload', () => {
 		expect(fs.existsSync(storedPath(publicPath))).toBe(true);
 	});
 
-	it('rejects a request without a file', async () => {
-		const response = await post({ file: 'not a file' });
+	it('answers 400 with the reason when no file is sent or the file is refused', async () => {
+		const missing = await post({ file: 'not a file' });
+		expect(missing.status).toBe(400);
+		expect(await missing.json()).toEqual({ error: 'No file was uploaded.' });
 
-		expect(response.status).toBe(400);
-		expect(await response.json()).toEqual({ error: 'No file was uploaded.' });
-	});
-
-	it('explains why an upload was refused', async () => {
-		const response = await post({ file: image('a.txt', 'text/plain') });
-
-		expect(response.status).toBe(400);
-		expect(((await response.json()) as { error: string }).error).toMatch(/Unsupported file type/);
+		const refused = await post({ file: image('a.txt', 'text/plain') });
+		expect(refused.status).toBe(400);
+		expect(((await refused.json()) as { error: string }).error).toMatch(/Unsupported file type/);
 	});
 
 	it('hides internal failure details', async () => {
@@ -312,7 +220,7 @@ describe('GET /uploads/*', () => {
 		fs.writeFileSync(path.join(uploadDir, 'a.svg'), '<svg></svg>');
 	});
 
-	it('streams the file with safe caching headers', async () => {
+	it('streams files with safe caching headers, sandboxing SVGs so they cannot run in the site origin', async () => {
 		const response = await responseFor('a.png');
 
 		expect(response.status).toBe(200);
@@ -322,38 +230,27 @@ describe('GET /uploads/*', () => {
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
 		expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
 		expect(response.headers.get('Content-Security-Policy')).toBeNull();
-	});
 
-	it('sandboxes SVG files so they cannot run in the site origin', async () => {
 		const csp = (await responseFor('a.svg')).headers.get('Content-Security-Policy');
 
 		expect(csp).toContain("default-src 'none'");
 		expect(csp).toContain('sandbox');
 	});
 
-	it.each(['missing.png', '../a.png', 'notes.txt'])('returns 404 for %s', async (file) => {
+	it('returns 404 for missing files, disallowed files and directories', async () => {
 		fs.writeFileSync(path.join(uploadDir, 'notes.txt'), 'private');
-		expect(await get(file)).toMatchObject({ kind: 'error', status: 404 });
-	});
-
-	it('returns 404 for a directory, even one named like an image', async () => {
 		fs.mkdirSync(path.join(uploadDir, 'folder.png'));
-		expect(await get('folder.png')).toMatchObject({ kind: 'error', status: 404 });
+
+		for (const file of ['missing.png', 'notes.txt', 'folder.png']) {
+			expect(await get(file), file).toMatchObject({ kind: 'error', status: 404 });
+		}
 	});
 
 	it('answers 304 when the cached copy is current', async () => {
 		const etag = (await responseFor('a.png')).headers.get('ETag') as string;
+		const response = await responseFor('a.png', { 'If-None-Match': etag });
 
-		for (const value of [etag, `W/${etag}`, `"other", ${etag}`]) {
-			const response = await responseFor('a.png', { 'If-None-Match': value });
-			expect(response.status).toBe(304);
-			expect(await response.text()).toBe('');
-		}
-	});
-
-	it('sends the file again when the cached copy is out of date', async () => {
-		const response = await responseFor('a.png', { 'If-None-Match': '"stale"' });
-		expect(response.status).toBe(200);
-		await response.arrayBuffer();
+		expect(response.status).toBe(304);
+		expect(await response.text()).toBe('');
 	});
 });

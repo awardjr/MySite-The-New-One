@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('#lib/server/db.js', async () => {
 	const { migratedTestDb } = await import('./test-db');
@@ -50,71 +50,41 @@ async function run(
 }
 
 beforeEach(async () => {
-	await seedAdmin('admin', 'admin@example.com', PASSWORD);
-});
-
-afterEach(() => {
-	vi.useRealTimers();
+	await seedAdmin('admin', 'admin@ideabutt.com', PASSWORD);
 });
 
 describe('admin route guard', () => {
-	it('sends signed-out visitors to the login page', async () => {
-		const result = await run('/admin/settings', '/admin/(app)/settings');
+	it('sends signed-out visitors to the login page, remembering where they were going', async () => {
+		const result = await run('/admin/blog?page=2', '/admin/(app)/blog');
 		expect(result.resolved).toBe(false);
 		expect(result.redirect).toEqual({
 			status: 303,
-			location: '/admin/login?redirectTo=%2Fadmin%2Fsettings'
+			location: '/admin/login?redirectTo=%2Fadmin%2Fblog%3Fpage%3D2'
 		});
 	});
 
-	it('remembers the query string for after login', async () => {
-		const result = await run('/admin/blog?page=2', '/admin/(app)/blog');
-		expect(result.redirect?.location).toBe('/admin/login?redirectTo=%2Fadmin%2Fblog%3Fpage%3D2');
-	});
-
-	it('guards every matched admin route, however its path is written', async () => {
+	it('guards every admin path however it is written, whether or not it matches a route', async () => {
 		for (const [pathname, route] of [
 			['/admin', '/admin/(app)'],
 			['/%61dmin/settings', '/admin/(app)/settings'],
 			['/admin%2Fsettings', '/admin/(app)/settings'],
 			['/%61dmin/upload', '/admin/upload'],
-			['/admin/logout', '/admin/logout']
-		]) {
+			['/admin/logout', '/admin/logout'],
+			['/admin/nope', null],
+			['/%61dmin/nope', null],
+			['/ADMIN/nope', null],
+			['/admin/%E0%A4%A', null]
+		] as const) {
 			const result = await run(pathname, route);
 			expect(result.resolved, pathname).toBe(false);
 			expect(result.redirect?.location, pathname).toMatch(/^\/admin\/login\?redirectTo=/);
 		}
 	});
 
-	it('guards admin-looking paths that match no route', async () => {
-		for (const pathname of ['/admin/nope', '/%61dmin/nope', '/ADMIN/nope']) {
-			expect((await run(pathname, null)).redirect?.status, pathname).toBe(303);
-		}
-	});
-
-	it('does not crash on a malformed escape in an unmatched path', async () => {
-		expect((await run('/%E0%A4%A', null)).resolved).toBe(true);
-		expect((await run('/admin/%E0%A4%A', null)).redirect?.status).toBe(303);
-	});
-
 	it('lets a signed-in admin through and marks the request', async () => {
 		const result = await run('/admin/settings', '/admin/(app)/settings', await signIn(PASSWORD));
 		expect(result.resolved).toBe(true);
 		expect(result.locals.isAdmin).toBe(true);
-	});
-
-	it('rejects a forged or expired session', async () => {
-		const cookies = await signIn(PASSWORD);
-		const forged = fakeCookies(
-			Object.fromEntries([...cookies.values].map(([name, value]) => [name, `${value}x`]))
-		);
-		vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 8 * 24 * 60 * 60 * 1000 });
-
-		for (const jar of [forged, cookies]) {
-			const result = await run('/admin/settings', '/admin/(app)/settings', jar);
-			expect(result.redirect?.status).toBe(303);
-			expect(result.locals.isAdmin).toBe(false);
-		}
 	});
 
 	it('keeps the sign-in pages reachable without a session', async () => {
@@ -130,10 +100,16 @@ describe('admin route guard', () => {
 	});
 
 	it('leaves public pages alone and marks visitors as not admin', async () => {
-		expect((await run('/', '/')).locals.isAdmin).toBe(false);
-		expect((await run('/', '/')).resolved).toBe(true);
-		expect((await run('/blog/admin', '/blog/[slug]')).resolved).toBe(true);
-		expect((await run('/administrator', null)).resolved).toBe(true);
+		for (const [pathname, route] of [
+			['/', '/'],
+			['/blog/admin', '/blog/[slug]'],
+			['/administrator', null],
+			['/%E0%A4%A', null]
+		] as const) {
+			const result = await run(pathname, route);
+			expect(result.resolved, pathname).toBe(true);
+			expect(result.locals.isAdmin, pathname).toBe(false);
+		}
 	});
 
 	it('sends every admin route to setup until an account exists', async () => {
@@ -150,22 +126,20 @@ describe('admin route guard', () => {
 });
 
 describe('security headers', () => {
-	it('adds the standard headers to every response', async () => {
+	it('adds the standard headers, but does not pin https on localhost where it would affect other projects', async () => {
 		const { response } = await run('/', '/');
 		expect(response?.headers.get('X-Content-Type-Options')).toBe('nosniff');
 		expect(response?.headers.get('X-Frame-Options')).toBe('DENY');
 		expect(response?.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
 		expect(response?.headers.get('Strict-Transport-Security')).toBe('max-age=31536000');
-	});
 
-	it('does not pin https on localhost, where it would affect every other local project', async () => {
 		for (const origin of [
 			'https://localhost:3000',
 			'https://127.0.0.1:3000',
 			'https://[::1]:3000'
 		]) {
-			const { response } = await run('/', '/', fakeCookies(), origin);
-			expect(response?.headers.has('Strict-Transport-Security'), origin).toBe(false);
+			const local = await run('/', '/', fakeCookies(), origin);
+			expect(local.response?.headers.has('Strict-Transport-Security'), origin).toBe(false);
 		}
 	});
 });

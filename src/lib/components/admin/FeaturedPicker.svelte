@@ -41,7 +41,7 @@
 <svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
 <div class="space-y-1" bind:this={root}>
-	<span class="text-sm font-medium text-field-label">{label}</span>
+	<span class="text-base font-medium text-field-label">{label}</span>
 	{#each selected as id (id)}
 		<input type="hidden" {name} value={id} />
 	{/each}
@@ -52,7 +52,7 @@
 			aria-haspopup="listbox"
 			aria-expanded={open}
 			onclick={() => (open = !open)}
-			class="flex w-full items-center justify-between rounded-lg border border-field-border bg-field px-3 py-2 text-left text-sm text-field-text"
+			class="flex w-full items-center justify-between rounded-lg border border-field-border bg-field px-3 py-2 text-left text-base text-field-text"
 		>
 			<span>{selected.length ? `${selected.length} selected` : 'Select…'}</span>
 			<span aria-hidden="true">▾</span>
@@ -70,7 +70,7 @@
 						<button
 							type="button"
 							onclick={() => toggle(option.id)}
-							class="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-field-text hover:bg-badge"
+							class="flex w-full items-center gap-3 px-3 py-2 text-left text-base text-field-text hover:bg-badge"
 						>
 							<input
 								type="checkbox"
@@ -87,7 +87,7 @@
 						</button>
 					</li>
 				{:else}
-					<li class="px-3 py-2 text-xs text-form-hint">{emptyText}</li>
+					<li class="px-3 py-2 text-base text-form-hint">{emptyText}</li>
 				{/each}
 			</ul>
 		{/if}
@@ -97,7 +97,7 @@
 		<ul class="flex flex-wrap gap-2 pt-1">
 			{#each chosen as option (option.id)}
 				<li
-					class="flex items-center gap-2 rounded-lg bg-badge py-1 pl-1 pr-2 text-xs text-badge-text"
+					class="flex items-center gap-2 rounded-lg bg-badge py-1 pl-1 pr-2 text-base text-badge-text"
 				>
 					{#if option.image}
 						<img src={option.image} alt="" class="h-6 w-8 rounded object-cover" />

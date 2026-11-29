@@ -20,7 +20,7 @@
 <section class="mx-auto flex max-w-sm flex-col justify-center py-16">
 	<h1 class="text-2xl font-bold tracking-tight text-heading">Admin Login</h1>
 	{#if twoFactor}
-		<p class="mt-1 text-sm text-muted">
+		<p class="mt-1 text-base text-muted">
 			Enter the 6-digit code from your authenticator app, or one of your backup codes.
 		</p>
 
@@ -51,10 +51,12 @@
 			<button type="submit" class="link-subtle"> ← Back to password </button>
 		</form>
 	{:else}
-		<p class="mt-1 text-sm text-muted">Sign in to edit this site</p>
+		<p class="mt-1 text-base text-muted">Sign in to edit this site</p>
 
 		{#if data.passwordReset && !form}
-			<p class="mt-4 text-sm text-success">Your password was updated. Sign in with the new one.</p>
+			<p class="mt-4 text-base text-success">
+				Your password was updated. Sign in with the new one.
+			</p>
 		{/if}
 
 		<form method="POST" class="mt-6 space-y-4" use:enhance={loginForm.submit}>
@@ -68,7 +70,7 @@
 
 			<div class="space-y-1">
 				<div class="flex items-center justify-between">
-					<label for="password" class="text-sm font-medium text-copy"> Password </label>
+					<label for="password" class="text-base font-medium text-copy"> Password </label>
 					<a href={resolve('admin/forgot-password')} class="link-subtle"> Forgot password? </a>
 				</div>
 				<input

@@ -55,7 +55,7 @@
 
 			<div class="flex flex-wrap gap-3 pt-1">
 				{#each platforms as platform (platform.key)}
-					<label class="flex items-center gap-1.5 text-sm text-field-label">
+					<label class="flex items-center gap-1.5 text-base text-field-label">
 						<input
 							type="checkbox"
 							checked={item.platforms.includes(platform.key)}

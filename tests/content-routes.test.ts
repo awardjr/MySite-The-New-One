@@ -168,7 +168,7 @@ describe('public blog', () => {
 		expect(data.posts[2]).toEqual({
 			slug: 'published',
 			title: 'Title published',
-			date: '2024-01-02',
+			date: 'January 2, 2024',
 			image: '/published.png',
 			preview: 'Preview published'
 		});

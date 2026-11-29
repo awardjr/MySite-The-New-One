@@ -13,7 +13,7 @@
 		class?: string;
 	} = $props();
 
-	let size = $derived(large ? 'text-base font-medium' : 'text-sm');
+	let size = $derived(['text-base', large && 'font-medium']);
 </script>
 
 {#if error}

@@ -29,17 +29,16 @@ describe('sanitizePostHtml', () => {
 		expect(clean).not.toContain('eager');
 	});
 
-	it('keeps the layout styles the editor emits', () => {
+	it('keeps the layout markup the editor emits', () => {
 		for (const html of [
 			'<p style="text-align:center">Hi</p>',
-			'<p style="margin-left:40px">Hi</p>',
-			'<figure class="image image_resized" style="width:50%"></figure>',
-			'<ol style="list-style-type:lower-alpha"><li>a</li></ol>'
+			'<ol start="3" type="a"><li><p>a</p></li></ol>',
+			'<div class="tableWrapper"><table style="min-width:75px"><colgroup><col style="width:120px" /><col style="min-width:25px" /></colgroup><tbody><tr><th colwidth="120"><p>a</p></th><td><p>b</p></td></tr></tbody></table></div>'
 		]) {
 			expect(sanitizePostHtml(html)).toBe(html);
 		}
-		expect(sanitizePostHtml('<img src="/a.png" style="aspect-ratio:16/9">')).toContain(
-			'aspect-ratio:16/9'
+		expect(sanitizePostHtml('<img src="/a.png" width="320" height="240">')).toMatch(
+			/width="320" height="240"/
 		);
 	});
 
@@ -47,75 +46,99 @@ describe('sanitizePostHtml', () => {
 		for (const style of [
 			'width:expression(alert(1))',
 			'width:calc(100vw)',
-			'margin-left:-100px',
+			'min-width:-100px',
+			'margin-left:40px',
 			'text-align:url(x)',
-			'list-style-type:url(x)'
+			'position:fixed'
 		]) {
 			expect(sanitizePostHtml(`<p style="${style}">Hi</p>`), style).toBe('<p>Hi</p>');
 		}
 	});
 });
 
-describe('renderPostHtml', () => {
-	const render = (url: string) =>
-		renderPostHtml(sanitizePostHtml(`<oembed url="${url}"></oembed>`), 'ideabutt.com');
+describe('sanitizePostHtml embeds', () => {
+	const player = (src: string, wrapper = 'data-youtube-video') =>
+		`<div ${wrapper}=""><iframe src="${src}" width="640" height="480" allowfullscreen="true" autoplay="false" onload="alert(1)"></iframe></div>`;
 
-	it('turns each supported media link into its player', () => {
-		for (const [url, src] of [
+	it('keeps YouTube and Twitch players and fixes their attributes', () => {
+		for (const [src, wrapper, title] of [
+			['https://www.youtube.com/embed/abc_-1?start=42', 'data-youtube-video', 'YouTube video'],
+			['https://www.youtube-nocookie.com/embed/abc', 'data-youtube-video', 'YouTube video'],
 			[
-				'https://www.youtube.com/watch?v=abc_-1&t=42',
-				'https://www.youtube.com/embed/abc_-1?start=42'
-			],
-			['https://youtu.be/abc', 'https://www.youtube.com/embed/abc'],
-			['https://www.youtube.com/shorts/abc', 'https://www.youtube.com/embed/abc'],
-			['https://vimeo.com/123456', 'https://player.vimeo.com/video/123456'],
-			['https://www.dailymotion.com/video/x8abc', 'https://www.dailymotion.com/embed/video/x8abc'],
-			['https://open.spotify.com/track/abc', 'https://open.spotify.com/embed/track/abc'],
-			[
-				'https://www.twitch.tv/some_channel',
-				'https://player.twitch.tv/?channel=some_channel&amp;parent=ideabutt.com&amp;autoplay=false'
+				'https://player.twitch.tv/?channel=abc&parent=localhost',
+				'data-twitch-video',
+				'Twitch video'
 			],
 			[
-				'https://www.twitch.tv/videos/123456',
-				'https://player.twitch.tv/?video=123456&amp;parent=ideabutt.com&amp;autoplay=false'
-			],
-			[
-				'https://www.twitch.tv/some_channel/clip/Funny-Clip_1',
-				'https://clips.twitch.tv/embed?clip=Funny-Clip_1&amp;parent=ideabutt.com&amp;autoplay=false'
-			],
-			[
-				'https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n2ozugncr22j',
-				'https://embed.bsky.app/embed/did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2ozugncr22j?colorMode=system'
-			],
-			[
-				'https://clips.twitch.tv/Funny-Clip_1',
-				'https://clips.twitch.tv/embed?clip=Funny-Clip_1&amp;parent=ideabutt.com&amp;autoplay=false'
+				'https://clips.twitch.tv/embed?clip=Abc&parent=localhost',
+				'data-twitch-video',
+				'Twitch clip'
 			]
 		]) {
-			const html = render(url);
-			expect(html, url).toMatch(/^<iframe [^>]*><\/iframe>$/);
-			expect(html, url).toContain(`src="${src}"`);
-			expect(html, url).toContain('allowfullscreen=""');
+			const clean = sanitizePostHtml(player(src, wrapper));
+			expect(clean, src).toMatch(new RegExp(`^<div ${wrapper}><iframe [^>]*></iframe></div>$`));
+			expect(clean, src).toContain(`src="${src.replaceAll('&', '&amp;')}"`);
+			expect(clean, src).toContain(`title="${title}"`);
+			expect(clean, src).toContain('loading="lazy"');
+			expect(clean, src).not.toContain('onload');
+			expect(clean, src).not.toContain('autoplay');
 		}
 	});
 
-	it('removes unsupported embeds', () => {
-		for (const url of [
-			'https://evil.test/video',
+	it('removes iframes from anywhere else', () => {
+		for (const src of [
+			'https://evil.test/embed/abc',
+			'https://www.youtube.com.evil.test/embed/abc',
+			'http://www.youtube.com/embed/abc',
 			'javascript:alert(1)',
-			'https://www.youtube.com.evil.test/watch?v=a',
-			'https://www.twitch.tv/directory/category/chess',
-			'https://bsky.app/profile/bsky.app/post/3n2ozugncr22j'
+			'/embed/abc',
+			'//evil.test/embed/abc'
 		]) {
-			expect(render(url), url).toBe('');
+			expect(sanitizePostHtml(player(src)), src).toBe('<div data-youtube-video></div>');
 		}
+		expect(sanitizePostHtml('<iframe srcdoc="<script>alert(1)</script>"></iframe>')).toBe('');
 	});
 
-	it('leaves the rest of the post untouched', () => {
-		const html =
-			'<p>a &amp; b</p><figure class="media"><oembed url="https://vimeo.com/1"></oembed></figure>';
-		expect(renderPostHtml(html, 'ideabutt.com')).toMatch(
-			/^<p>a &amp; b<\/p><figure class="media"><iframe [^>]*><\/iframe><\/figure>$/
+	it('stores HTML embeds escaped, so the raw HTML is never parsed as part of the post', () => {
+		const raw =
+			'<blockquote class="x">a & b</blockquote><script async src="https://e.test/a.js?x=1&amp;y=2"></script>';
+		const escaped = raw.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+		const clean = sanitizePostHtml(
+			`<div data-html-embed="${escaped}"></div><script>alert(1)</script>`
 		);
+		expect(clean).toBe(
+			`<div data-html-embed="${raw.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')}"></div>`
+		);
+	});
+});
+
+describe('renderPostHtml', () => {
+	it('expands HTML embeds back into the exact HTML that was pasted', () => {
+		const raw =
+			'<blockquote class="x">a & b &lt;3</blockquote><script>let s = "<\\/script>" + \'&amp;\';</script>';
+		const stored = sanitizePostHtml(
+			`<p>Before</p><div data-html-embed="${raw.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></div><p>After &amp; done</p>`
+		);
+		expect(renderPostHtml(stored, 'ideabutt.com')).toBe(
+			`<p>Before</p><div data-html-embed>${raw}</div><p>After &amp; done</p>`
+		);
+	});
+
+	it('points Twitch players at the host the post is served from', () => {
+		const stored = sanitizePostHtml(
+			'<div data-twitch-video=""><iframe src="https://player.twitch.tv/?video=123&parent=localhost&autoplay=false"></iframe></div>'
+		);
+		const html = renderPostHtml(stored, 'ideabutt.com');
+		expect(html).toContain(
+			'src="https://player.twitch.tv/?video=123&amp;parent=ideabutt.com&amp;autoplay=false"'
+		);
+		expect(html).not.toContain('localhost');
+	});
+
+	it('leaves posts without embeds untouched', () => {
+		const stored = sanitizePostHtml(
+			'<p>a &amp; b</p><div class="tableWrapper"><table></table></div>'
+		);
+		expect(renderPostHtml(stored, 'ideabutt.com')).toBe(stored);
 	});
 });

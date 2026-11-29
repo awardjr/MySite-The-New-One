@@ -132,7 +132,7 @@
 				<a
 					href={item.href}
 					onclick={closeMobileMenu}
-					class="rounded px-2 py-1.5 text-sm transition-colors {isActive
+					class="rounded px-2 py-1.5 text-base transition-colors {isActive
 						? 'bg-nav-active font-semibold text-heading'
 						: 'text-nav-text hover:bg-nav-surface-hover hover:text-nav-hover'}"
 				>

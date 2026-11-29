@@ -87,12 +87,12 @@ describe('saveUploadedImage', () => {
 	it('stores a still image as WebP under a fresh generated name, ignoring the client name', async () => {
 		const publicPath = await saveUploadedImage(image('../../evil.html'));
 
-		expect(publicPath).toMatch(/^\/uploads\/\d+-[0-9a-f]{12}\.webp$/);
+		expect(publicPath).toMatch(/^\/uploads\/\d+-[0-9a-f]{12}-4\.webp$/);
 		expect((await sharp(storedPath(publicPath)).metadata()).format).toBe('webp');
 		expect(await saveUploadedImage(image('../../evil.html'))).not.toBe(publicPath);
 	});
 
-	it('keeps an animated image as it is', async () => {
+	it('converts an animated image to animated WebP, keeping every frame', async () => {
 		const frame = (background: string) =>
 			sharp({ create: { width: 4, height: 4, channels: 3, background } })
 				.png()
@@ -106,8 +106,11 @@ describe('saveUploadedImage', () => {
 
 		const publicPath = await saveUploadedImage(image('a.gif', 'image/gif', animated));
 
-		expect(path.extname(publicPath)).toBe('.gif');
-		expect(new Uint8Array(fs.readFileSync(storedPath(publicPath)))).toEqual(animated);
+		expect(path.extname(publicPath)).toBe('.webp');
+		expect(await sharp(storedPath(publicPath), { animated: true }).metadata()).toMatchObject({
+			format: 'webp',
+			pages: 2
+		});
 	});
 
 	it('refuses empty, unsupported or unreadable files, saving nothing', async () => {

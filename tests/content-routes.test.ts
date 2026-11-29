@@ -36,10 +36,10 @@ import * as adminEditPost from '../src/routes/admin/(app)/blog/[slug]/+page.serv
 const testDb = getTestDb();
 
 type HomeData = {
-	featuredPosts: { slug: string; title: string; preview: string }[];
+	featuredPosts: { slug: string; title: string; preview: string; date: string }[];
 	featuredWorks: { title: string }[];
 };
-type PostData = { post: Post };
+type PostData = { post: Post & { displayDate: string } };
 
 const post = (slug: string, overrides: Partial<Parameters<typeof createPost>[0]> = {}) => ({
 	slug,
@@ -235,9 +235,13 @@ describe('press page', () => {
 			item('Newest', '2024-03-01')
 		]);
 
-		const { data } = await loadPage<{ items: { title: string }[] }>(pressPage.load);
+		const { data } = await loadPage<{ items: { title: string; date: string }[] }>(pressPage.load);
 
-		expect(data.items.map((i) => i.title)).toEqual(['Newest', 'Older', 'Undated']);
+		expect(data.items.map((i) => [i.title, i.date])).toEqual([
+			['Newest', 'March 1, 2024'],
+			['Older', 'December 31, 2023'],
+			['Undated', '']
+		]);
 		expect(readContent().press[0].title).toBe('Undated');
 	});
 });

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const DEV_KEY = '.certs/localhost-key.pem';
@@ -11,13 +12,31 @@ const https =
 		? { key: fs.readFileSync(DEV_KEY), cert: fs.readFileSync(DEV_CERT) }
 		: undefined;
 
+const LICENSES_FILE = 'third-party-licenses.txt';
+
+const utf8LicensesFile: Plugin = {
+	name: 'utf8-licenses-file',
+	applyToEnvironment: (environment) => environment.name === 'client',
+	generateBundle: {
+		order: 'post',
+		handler(_, bundle) {
+			const file = bundle[LICENSES_FILE];
+			if (file?.type === 'asset') file.source = `\uFEFF${file.source}`;
+		}
+	}
+};
+
 export default defineConfig({
 	server: { https },
 	preview: { https },
 	build: {
 		rolldownOptions: { output: { comments: { legal: true } } }
 	},
+	environments: {
+		client: { build: { license: { fileName: LICENSES_FILE } } }
+	},
 	plugins: [
+		utf8LicensesFile,
 		tailwindcss(),
 		sveltekit({
 			adapter: adapter(),

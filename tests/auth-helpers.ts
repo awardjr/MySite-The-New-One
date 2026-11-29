@@ -5,7 +5,6 @@ import {
 	getAdmin,
 	hashSecret,
 	isSignedIn,
-	loginAttempts,
 	normalizeRecoveryKey,
 	verifySecret
 } from '#lib/server/auth.js';
@@ -58,10 +57,6 @@ export async function passwordMatches(password: string): Promise<boolean> {
 	return verifySecret(password, account?.password);
 }
 
-export async function lockLogin(address: string): Promise<void> {
-	for (let i = 0; i < 5; i++) await loginAttempts.guard(address, async () => false);
-}
-
 export function authHeaders(cookies: Cookies): Headers {
 	setActiveEvent({ cookies, url: new URL('https://example.test/') });
 	return new Headers({ cookie: cookieHeader(cookies) });
@@ -98,8 +93,4 @@ export async function enableTotp(
 	const totp = URI.parse(totpURI) as TOTP;
 	await auth.api.verifyTOTP({ body: { code: totp.generate() }, headers: authHeaders(cookies) });
 	return { totp, backupCodes };
-}
-
-export function totpCode(totp: TOTP, offset = 0): string {
-	return totp.generate({ timestamp: Date.now() + offset * 30_000 });
 }

@@ -9,12 +9,10 @@ afterEach(() => {
 });
 
 describe('siteOrigin', () => {
-	it('prefers ORIGIN over the request, keeping only its origin', () => {
+	it('prefers the origin of ORIGIN, falling back to the request when it is unset', () => {
 		vi.stubEnv('ORIGIN', 'https://configured.test/some/path?x=1');
 		expect(siteOrigin(requestUrl)).toBe('https://configured.test');
-	});
 
-	it('uses the request origin when ORIGIN is unset', () => {
 		vi.stubEnv('ORIGIN', '');
 		expect(siteOrigin(requestUrl)).toBe('https://request.test');
 	});

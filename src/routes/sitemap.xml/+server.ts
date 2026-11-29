@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		lastmodDateOnly: true,
 		xmlns: { news: false, xhtml: false, image: false, video: false }
 	});
-	const links = [{ url: '/' }, ...sections, ...posts, { url: '/privacy' }];
+	const links = [{ url: '/' }, ...sections, ...posts, { url: '/privacy' }, { url: '/licenses' }];
 	const xml = await streamToPromise(Readable.from(links).pipe(sitemap));
 	return new Response(xml.toString(), {
 		headers: { 'Content-Type': 'application/xml; charset=utf-8' }

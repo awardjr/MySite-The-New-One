@@ -11,21 +11,13 @@ function startSubmit(form: ReturnType<typeof pendingForm>) {
 }
 
 describe('pendingForm', () => {
-	it('is pending from submit until the result has been applied', async () => {
+	it('is pending from the first submit until every overlapping submission has finished', async () => {
 		const form = pendingForm();
 		expect(form.pending).toBe(false);
 
-		const { finish } = startSubmit(form);
-		expect(form.pending).toBe(true);
-
-		await finish();
-		expect(form.pending).toBe(false);
-	});
-
-	it('stays pending until every overlapping submission has finished', async () => {
-		const form = pendingForm();
 		const first = startSubmit(form);
 		const second = startSubmit(form);
+		expect(form.pending).toBe(true);
 
 		await second.finish();
 		expect(form.pending).toBe(true);
@@ -34,20 +26,15 @@ describe('pendingForm', () => {
 		expect(form.pending).toBe(false);
 	});
 
-	it.each([
-		[undefined, true],
-		[false, false]
-	])('with reset %j updates the page using reset %j', async (reset, expected) => {
-		const { update, finish } = startSubmit(pendingForm({ reset }));
-		await finish();
-		expect(update).toHaveBeenCalledWith({ reset: expected, refreshAll: undefined });
-	});
+	it('passes the reset option and the refreshAll answer on to update', async () => {
+		const defaults = startSubmit(pendingForm());
+		await defaults.finish();
+		expect(defaults.update).toHaveBeenCalledWith({ reset: true, refreshAll: undefined });
 
-	it('asks refreshAll whether the result reloads the page data', async () => {
 		const refreshAll = vi.fn(() => false);
-		const { update, finish } = startSubmit(pendingForm({ refreshAll }));
-		await finish();
+		const custom = startSubmit(pendingForm({ reset: false, refreshAll }));
+		await custom.finish();
 		expect(refreshAll).toHaveBeenCalledWith(success);
-		expect(update).toHaveBeenCalledWith({ reset: true, refreshAll: false });
+		expect(custom.update).toHaveBeenCalledWith({ reset: false, refreshAll: false });
 	});
 });

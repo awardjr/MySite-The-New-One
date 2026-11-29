@@ -33,7 +33,7 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label={`${work.title} (opens in a new tab)`}
-						class="absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+						class="absolute inset-0 z-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
 					>
 						<ExternalLinkIcon href={work.link} class="top-4 right-4" />
 					</a>

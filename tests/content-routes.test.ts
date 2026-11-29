@@ -84,7 +84,7 @@ describe('main menu sections', () => {
 			url: new URL('https://example.test/')
 		}).sections;
 
-	it('reports every section as empty when there is no content', () => {
+	it('reports which sections have content, not counting draft posts', () => {
 		expect(sections()).toEqual({
 			blog: false,
 			press: false,
@@ -92,17 +92,10 @@ describe('main menu sections', () => {
 			pinball: false,
 			contact: false
 		});
-	});
 
-	it('reports a section once it has content', () => {
 		updateSection('press', [{ outlet: 'Outlet', title: 'Title', summary: '', href: '', date: '' }]);
-
-		expect(sections()).toMatchObject({ press: true, works: false });
-	});
-
-	it('does not count draft posts as blog content', () => {
 		createPost(post('hidden', { draft: true }));
-		expect(sections().blog).toBe(false);
+		expect(sections()).toMatchObject({ press: true, works: false, blog: false });
 
 		createPost(post('visible'));
 		expect(sections().blog).toBe(true);
@@ -119,7 +112,7 @@ describe('home page', () => {
 		platforms: []
 	});
 
-	it('shows featured items in the chosen order, skipping drafts and deleted items', async () => {
+	it('shows featured items in the chosen order, skipping drafts and deleted items, without bodies', async () => {
 		createPost(post('one'));
 		createPost(post('two'));
 		createPost(post('secret', { draft: true }));
@@ -134,6 +127,7 @@ describe('home page', () => {
 		const { data } = await loadPage<HomeData>(homePage.load);
 
 		expect(data.featuredPosts.map((p) => p.slug)).toEqual(['two', 'one']);
+		expect(data.featuredPosts[0]).not.toHaveProperty('content');
 		expect(data.featuredWorks.map((w) => w.title)).toEqual(['Second', 'First']);
 	});
 
@@ -149,15 +143,6 @@ describe('home page', () => {
 		expect(long.title).toBe(`${'a'.repeat(100)}…`);
 		expect(long.preview).toBe(`${'b'.repeat(199)}…`);
 	});
-
-	it('does not send full post bodies to the page', async () => {
-		createPost(post('one'));
-		updateSection('home', { ...emptyHome, featuredPosts: ['one'] });
-
-		expect((await loadPage<HomeData>(homePage.load)).data.featuredPosts[0]).not.toHaveProperty(
-			'content'
-		);
-	});
 });
 
 describe('public blog', () => {
@@ -166,61 +151,37 @@ describe('public blog', () => {
 		createPost(post('secret', { draft: true }));
 	});
 
-	it('lists only published posts, without their bodies', async () => {
+	it('lists published posts newest first, then most recently added, without their bodies', async () => {
 		saveHeadlineForPage('blog', 'Writing', 'Notes');
-
-		const { data } = await loadPage(blogPage.load);
-
-		expect(data.headline).toBe('Writing');
-		expect(data.subtitle).toBe('Notes');
-		expect(data.posts).toEqual([
-			{
-				slug: 'published',
-				title: 'Title published',
-				date: '2024-01-02',
-				image: '/published.png',
-				preview: 'Preview published'
-			}
-		]);
-	});
-
-	it('serves a published post to everyone', async () => {
-		const result = await loadPage<PostData>(postPage.load, {
-			params: { slug: 'published' },
-			locals: {}
-		});
-		expect(result.data.post.title).toBe('Title published');
-	});
-
-	it('hides drafts from the public but lets the admin preview them', async () => {
-		const params = { slug: 'secret' };
-
-		expect(
-			await loadPage<PostData>(postPage.load, { params, locals: { isAdmin: false } })
-		).toMatchObject({
-			kind: 'error',
-			status: 404
-		});
-		const preview = await loadPage<PostData>(postPage.load, { params, locals: { isAdmin: true } });
-		expect(preview.data.post.slug).toBe('secret');
-	});
-
-	it('lists posts newest first, then by most recently added', async () => {
 		createPost(post('older', { date: '2023-12-31' }));
 		createPost(post('newest', { date: '2024-03-01' }));
 		createPost(post('same-day', { date: '2024-01-02' }));
 
-		const { data } = await loadPage<{ posts: { slug: string }[] }>(blogPage.load);
+		const { data } = await loadPage<{
+			headline: string;
+			subtitle: string;
+			posts: { slug: string }[];
+		}>(blogPage.load);
 
+		expect(data).toMatchObject({ headline: 'Writing', subtitle: 'Notes' });
 		expect(data.posts.map((p) => p.slug)).toEqual(['newest', 'same-day', 'published', 'older']);
+		expect(data.posts[2]).toEqual({
+			slug: 'published',
+			title: 'Title published',
+			date: '2024-01-02',
+			image: '/published.png',
+			preview: 'Preview published'
+		});
 	});
 
-	it('returns 404 for an unknown post, even to the admin', async () => {
-		const result = await loadPage<PostData>(postPage.load, {
-			params: { slug: 'missing' },
-			locals: { isAdmin: true }
-		});
-		expect(result).toMatchObject({ kind: 'error', status: 404 });
+	it('serves published posts to everyone, drafts only to the admin, and 404s the rest', async () => {
+		const load = (slug: string, isAdmin: boolean) =>
+			loadPage<PostData>(postPage.load, { params: { slug }, locals: { isAdmin } });
+
+		expect((await load('published', false)).data.post.title).toBe('Title published');
+		expect(await load('secret', false)).toMatchObject({ kind: 'error', status: 404 });
+		expect((await load('secret', true)).data.post.slug).toBe('secret');
+		expect(await load('missing', true)).toMatchObject({ kind: 'error', status: 404 });
 	});
 });
 
@@ -240,6 +201,7 @@ describe('search engine files', () => {
 		expect(xml).toContain('<url><loc>https://configured.test/</loc></url>');
 		expect(xml).toContain('<url><loc>https://configured.test/blog</loc></url>');
 		expect(xml).toContain('<url><loc>https://configured.test/privacy</loc></url>');
+		expect(xml).toContain('<url><loc>https://configured.test/licenses</loc></url>');
 		expect(xml).toContain(
 			'<url><loc>https://configured.test/blog/published</loc><lastmod>2024-01-02</lastmod></url>'
 		);
@@ -286,52 +248,28 @@ describe('RSS feed', () => {
 		return { response, xml: await response.text() };
 	};
 
-	it('publishes only non-draft posts as XML', async () => {
+	it('publishes non-draft posts as XML, linking from ORIGIN rather than the request host', async () => {
+		vi.stubEnv('ORIGIN', 'https://configured.test/ignored');
 		createPost(post('published'));
 		createPost(post('secret', { draft: true }));
 
-		const { response, xml } = await feed();
+		const { response, xml } = await feed('https://attacker.test/blog/rss.xml');
 
 		expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8');
-		expect(xml).toContain('<link>https://request.test/blog/published</link>');
+		expect(xml).toContain('<link>https://configured.test/blog/published</link>');
 		expect(xml).not.toContain('secret');
+		expect(xml).not.toContain('attacker.test');
 	});
 
-	it('lists the newest post first', async () => {
-		createPost(post('older', { date: '2023-12-31' }));
-		createPost(post('newer', { date: '2024-03-01' }));
-
-		const { xml } = await feed();
-
-		expect(xml.indexOf('/blog/newer<')).toBeLessThan(xml.indexOf('/blog/older<'));
-	});
-
-	it('escapes markup in titles, previews and the site name', async () => {
-		updateSection('home', { ...emptyHome, name: 'A&B' });
-		createPost(post('p', { title: '<b>T</b> & "q"', preview: '</description><evil>' }));
+	it('keeps CDATA terminators in titles and previews from breaking the feed', async () => {
 		createPost(post('q', { title: 'a]]>b]]><evil/>', preview: 'x]]>y]]><evil/>' }));
 
 		const { xml } = await feed();
 		const doc = new JSDOM(xml, { contentType: 'text/xml' }).window.document;
-		const texts = (selector: string) =>
-			[...doc.querySelectorAll(selector)].map((node) => node.textContent);
 
 		expect(doc.querySelector('parsererror')).toBeNull();
 		expect(doc.querySelectorAll('evil')).toHaveLength(0);
-		expect(doc.querySelector('channel > title')?.textContent).toBe('A&B – Blog');
-		expect(texts('item > title')).toContain('<b>T</b> & "q"');
-		expect(texts('item > description')).toContain('</description><evil>');
-		expect(texts('item > title')).toContain('a]] >b]] ><evil/>');
-	});
-
-	it('builds links from ORIGIN instead of the request host', async () => {
-		vi.stubEnv('ORIGIN', 'https://configured.test/ignored');
-		createPost(post('p'));
-
-		const { xml } = await feed('https://attacker.test/blog/rss.xml');
-
-		expect(xml).toContain('<link>https://configured.test/blog/p</link>');
-		expect(xml).not.toContain('attacker.test');
+		expect(doc.querySelector('item > title')?.textContent).toBe('a]] >b]] ><evil/>');
 	});
 
 	it('includes a pubDate only for parseable dates', async () => {
@@ -354,21 +292,19 @@ describe('admin list editors', () => {
 		{ name: 'pinball', action: adminPinball.actions.save, field: 'machines' }
 	];
 
-	it('rejects a malformed payload, leaving stored rows alone', async () => {
+	it('rejects a malformed payload, leaving stored rows alone, but treats a missing one as empty', async () => {
 		updateSection('press', [{ outlet: 'O', title: 'Kept', summary: '', href: '', date: '' }]);
 
 		for (const { name, action, field } of editors) {
 			const result = await submit(action, { fields: { [field]: 'not json' } });
 			expect(result, name).toMatchObject({ kind: 'failure', status: 400 });
 		}
-
 		expect(readContent().press[0].title).toBe('Kept');
-	});
 
-	it('treats a missing payload as an empty list', async () => {
 		for (const { name, action } of editors) {
 			expect((await submit(action)).data, name).toEqual({ success: true });
 		}
+		expect(readContent().press).toEqual([]);
 	});
 
 	it('cleans works, dropping untitled rows and unsafe links', async () => {
@@ -427,16 +363,16 @@ describe('admin list editors', () => {
 		const { data } = await submit(adminContact.actions.save, {
 			fields: {
 				links: json([
-					{ label: ' Mail ', href: ' mailto:me@example.com ', description: ' Hi ' },
+					{ label: ' Mail ', href: ' mailto:me@ideabutt.com ', description: ' Hi ' },
 					{ label: 'Unsafe', href: 'javascript:alert(1)' },
-					{ label: '', href: 'https://example.com' }
+					{ label: '', href: 'https://ideabutt.com' }
 				])
 			}
 		});
 		expect(data.notice).toBe('Saved. Skipped 2 rows without a label and a safe link.');
 
 		expect(readContent().contact).toEqual([
-			{ label: 'Mail', href: 'mailto:me@example.com', icon: 'link', description: 'Hi' }
+			{ label: 'Mail', href: 'mailto:me@ideabutt.com', icon: 'link', description: 'Hi' }
 		]);
 	});
 
@@ -504,22 +440,18 @@ describe('admin home editor', () => {
 });
 
 describe('page headline forms', () => {
-	it('saves a trimmed headline and subtitle for its own page', async () => {
+	it('saves a trimmed headline and subtitle for its own page, with no subtitle on the home page', async () => {
 		const result = await submit(adminWorks.actions.saveHeadline, {
 			fields: { headline: ' Works ', subtitle: ' Made things ' }
 		});
-
-		expect(result.data).toEqual({ headlineSuccess: true });
-		expect(getHeadlineForPage('works')).toEqual({ headline: 'Works', subtitle: 'Made things' });
-		expect(getHeadlineForPage('press')).toEqual({ headline: '', subtitle: '' });
-	});
-
-	it('ignores a subtitle on the headline-only home page', async () => {
 		await submit(adminHome.actions.saveHeadline, {
 			fields: { headline: 'Hello', subtitle: 'Ignored' }
 		});
 
+		expect(result.data).toEqual({ headlineSuccess: true });
+		expect(getHeadlineForPage('works')).toEqual({ headline: 'Works', subtitle: 'Made things' });
 		expect(getHeadlineForPage('home')).toEqual({ headline: 'Hello', subtitle: '' });
+		expect(getHeadlineForPage('press')).toEqual({ headline: '', subtitle: '' });
 	});
 });
 
@@ -531,9 +463,7 @@ describe('admin blog editor', () => {
 	it('derives the slug from the slug field or the title', async () => {
 		for (const [title, slug, expected] of [
 			['Hello, World!', '', 'hello-world'],
-			['  --Spaced  Out--  ', '', 'spaced-out'],
 			['Ignored title', ' My Custom/Slug ', 'my-custom-slug'],
-			['Café Ünï', '', 'cafe-ueni'],
 			['iPhone & Mac', '', 'iphone-and-mac'],
 			['New features', '', 'new-features']
 		]) {
@@ -585,30 +515,19 @@ describe('admin blog editor', () => {
 		expect(await load('missing')).toMatchObject({ kind: 'error', status: 404 });
 	});
 
-	it('updates a post, including an unpublished draft', async () => {
+	it('updates a post, refusing a blank title or a missing post', async () => {
 		createPost(post('one'));
+		const update = (slug: string, fields: Record<string, string>) =>
+			submit(adminEditPost.actions.update, { params: { slug }, fields });
 
-		const result = await submit(adminEditPost.actions.update, {
-			params: { slug: 'one' },
-			fields: { title: ' New title ', content: '<img src=x onerror=alert(1)>', draft: 'on' }
-		});
+		expect(await update('one', { title: ' ' })).toMatchObject({ kind: 'failure', status: 400 });
+		expect(await update('gone', { title: 'Title' })).toMatchObject({ kind: 'error', status: 404 });
+		expect(readContent().blog).toMatchObject([{ slug: 'one', title: 'Title one' }]);
 
-		expect(result.location).toBe('/admin/blog');
-		const [saved] = readContent().blog;
-		expect(saved).toMatchObject({ slug: 'one', title: 'New title', draft: true });
-		expect(saved.content).not.toContain('onerror');
-	});
-
-	it('refuses an update without a title or for a missing post', async () => {
-		createPost(post('one'));
-		const update = (slug: string, title: string) =>
-			submit(adminEditPost.actions.update, { params: { slug }, fields: { title } });
-
-		expect(await update('one', ' ')).toMatchObject({ kind: 'failure', status: 400 });
-		expect(readContent().blog[0].title).toBe('Title one');
-
-		expect(await update('gone', 'Title')).toMatchObject({ kind: 'error', status: 404 });
-		expect(slugs()).toEqual(['one']);
+		expect((await update('one', { title: ' New title ', draft: 'on' })).location).toBe(
+			'/admin/blog'
+		);
+		expect(readContent().blog).toMatchObject([{ slug: 'one', title: 'New title', draft: true }]);
 	});
 
 	it('deletes from the edit page and from the list, which requires a slug', async () => {

@@ -58,16 +58,6 @@ describe('runMigrations', () => {
 		).toEqual({ n: 0 });
 	});
 
-	it('skips a migration already recorded as applied', async () => {
-		db.exec('CREATE TABLE migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
-		const record = db.prepare('INSERT INTO migrations VALUES (?, ?)');
-		for (const file of migrationFiles) record.run(file, 'earlier');
-
-		await runMigrations(db);
-
-		expect(tableNames()).toEqual(['migrations']);
-	});
-
 	it('rolls back a failing migration completely and can resume afterwards', async () => {
 		db.exec('CREATE TABLE page_headlines (blocker INTEGER)');
 

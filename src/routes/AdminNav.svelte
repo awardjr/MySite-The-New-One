@@ -30,7 +30,9 @@
 			href={item.href}
 			aria-current={isActive ? 'page' : undefined}
 			onclick={mobile ? closeMobileMenu : undefined}
-			class="rounded-lg {mobile ? 'px-3 py-2' : 'px-2.5 py-1.5'} text-base transition-colors {mobile
+			class="rounded-lg {mobile
+				? 'px-3 py-2.5'
+				: 'px-2.5 py-1.5'} text-base transition-colors {mobile
 				? ''
 				: 'whitespace-nowrap xl:text-lg'} {isActive
 				? 'bg-nav-active font-semibold text-heading'
@@ -89,7 +91,7 @@
 			<a
 				href={resolve('/')}
 				onclick={closeMobileMenu}
-				class="inline-flex items-center gap-1.5 rounded-lg border border-menu-border px-3 py-2 text-base font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+				class="inline-flex items-center gap-1.5 rounded-lg border border-menu-border px-3 py-2.5 text-base font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
 				><span aria-hidden="true">←</span> Back to site</a
 			>
 
@@ -102,7 +104,7 @@
 				>
 					<button
 						type="submit"
-						class="w-full rounded-lg border border-menu-border px-3 py-2 text-left text-base text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+						class="w-full rounded-lg border border-menu-border px-3 py-2.5 text-left text-base text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
 					>
 						Log out
 					</button>

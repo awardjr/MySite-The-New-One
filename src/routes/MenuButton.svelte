@@ -8,7 +8,7 @@
 <button
 	aria-expanded={open}
 	aria-label={label}
-	class="inline-flex h-9 w-9 items-center justify-center rounded border border-menu-border text-menu-icon transition-colors hover:bg-menu-hover"
+	class="inline-flex h-11 w-11 items-center justify-center rounded border border-menu-border text-menu-icon transition-colors hover:bg-menu-hover"
 	onclick={() => (open = !open)}
 	type="button"
 >

@@ -55,7 +55,7 @@
 					sizes="(min-width: 816px) 768px, 100vw"
 					fetchpriority="high"
 					alt={post.title}
-					class="mb-6 h-56 w-full cursor-pointer rounded-lg object-cover ring-1 ring-photo-ring sm:h-80"
+					class="mb-6 aspect-video w-full cursor-pointer rounded-lg object-cover ring-1 ring-photo-ring"
 				/>
 			</button>
 		{/if}

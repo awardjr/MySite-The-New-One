@@ -25,7 +25,7 @@
 
 <div class="flex min-h-dvh flex-col bg-page text-body transition-colors">
 	<a href="#content" class="skip-link">Skip to content</a>
-	<Header sections={data.sections} />
+	<Header sections={data.sections} {siteName} />
 	<div class="flex-1 lg:offset-scrollbar">
 		<main
 			id="content"

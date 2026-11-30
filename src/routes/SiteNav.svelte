@@ -8,7 +8,11 @@
 
 	type Sections = LayoutData['sections'];
 
-	let { sections, menuOpen = $bindable() }: { sections: Sections; menuOpen: boolean } = $props();
+	let {
+		sections,
+		siteName,
+		menuOpen = $bindable()
+	}: { sections: Sections; siteName: string; menuOpen: boolean } = $props();
 
 	const allNavItems: { href: string; label: string; section?: keyof Sections }[] = [
 		{ href: resolve('/'), label: 'Home' },
@@ -22,11 +26,21 @@
 
 	let navLinks: HTMLAnchorElement[] = $state([]);
 	let hoveredIndex: number | null = $state(null);
-	let activeIndex = $derived(navItems.findIndex((item) => item.href === page.url.pathname));
+	let activeIndex = $derived(navItems.findIndex((item) => isActiveItem(item.href)));
 	let underlineIndex = $derived(hoveredIndex ?? activeIndex);
 	let underline = $state({ left: 0, width: 0, top: 0 });
 	let underlineReady = $state(false);
 	let activeBar = $state({ left: 0, width: 0, top: 0 });
+
+	function isActiveItem(href: string): boolean {
+		const { pathname } = page.url;
+		return pathname === href || (href !== resolve('/') && pathname.startsWith(`${href}/`));
+	}
+
+	function ariaCurrent(href: string): 'page' | 'true' | undefined {
+		if (page.url.pathname === href) return 'page';
+		return isActiveItem(href) ? 'true' : undefined;
+	}
 
 	function placeBar(bar: typeof underline, link: HTMLAnchorElement | undefined): boolean {
 		if (!link) {
@@ -56,22 +70,32 @@
 
 <svelte:window onresize={updateBars} />
 
-<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-	<div class="flex md:hidden">
+<div class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6 md:gap-8">
+	<div class="flex shrink-0 md:hidden">
 		<MenuButton label="Toggle navigation menu" bind:open={menuOpen} />
 	</div>
 
+	{#if siteName}
+		<a
+			href={resolve('/')}
+			onclick={closeMobileMenu}
+			class="min-w-0 truncate text-xl font-bold tracking-tight text-heading max-md:py-2 md:pb-1"
+		>
+			{siteName}
+		</a>
+	{/if}
+
 	<nav
 		aria-label="Main"
-		class="relative hidden md:flex md:items-center md:gap-4"
+		class="relative hidden shrink-0 md:flex md:items-center md:gap-4"
 		onmouseleave={() => (hoveredIndex = null)}
 	>
 		{#each navItems as item, i (item.href)}
-			{@const isActive = page.url.pathname === item.href}
+			{@const isActive = isActiveItem(item.href)}
 			<a
 				bind:this={navLinks[i]}
 				href={item.href}
-				aria-current={isActive ? 'page' : undefined}
+				aria-current={ariaCurrent(item.href)}
 				onmouseenter={() => (hoveredIndex = i)}
 				onfocus={() => (hoveredIndex = i)}
 				onblur={() => (hoveredIndex = null)}
@@ -104,7 +128,7 @@
 		></span>
 	</nav>
 
-	<div class="flex items-center gap-2">
+	<div class="ml-auto flex shrink-0 items-center gap-2">
 		<ThemeToggle />
 	</div>
 </div>
@@ -117,12 +141,12 @@
 	>
 		<div class="flex flex-col gap-2">
 			{#each navItems as item (item.href)}
-				{@const isActive = page.url.pathname === item.href}
+				{@const isActive = isActiveItem(item.href)}
 				<a
 					href={item.href}
-					aria-current={isActive ? 'page' : undefined}
+					aria-current={ariaCurrent(item.href)}
 					onclick={closeMobileMenu}
-					class="rounded px-2 py-1.5 text-base transition-colors {isActive
+					class="rounded px-2 py-2.5 text-base transition-colors {isActive
 						? 'bg-nav-active font-semibold text-heading'
 						: 'text-nav-text hover:bg-nav-surface-hover hover:text-nav-hover'}"
 				>

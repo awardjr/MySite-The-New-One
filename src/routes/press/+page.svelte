@@ -36,7 +36,7 @@
 {/snippet}
 
 <section class="py-6 sm:py-10">
-	<PageHeading {headline} {subtitle} />
+	<PageHeading headline={headline || 'Press'} {subtitle} />
 
 	<div class="mt-8 grid grid-cols-1 gap-6">
 		{#each items as item, i (i)}
@@ -54,6 +54,9 @@
 					{/if}
 					{@render cardText(item, external)}
 					<CardAction class="mt-4">{host ? `Read on ${host}` : 'Read more'}</CardAction>
+					{#if external}
+						<span class="sr-only">(opens in a new tab)</span>
+					{/if}
 				</a>
 			{:else}
 				<div class="card p-6 sm:p-8">

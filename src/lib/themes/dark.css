@@ -46,11 +46,11 @@
 	--theme-primary-hover: var(--color-gray-200);
 
 	--theme-field-label: var(--color-gray-300);
-	--theme-field-border: var(--color-gray-700);
+	--theme-field-border: var(--color-gray-500);
 	--theme-field: var(--color-gray-900);
 	--theme-field-text: var(--color-gray-100);
 	--theme-field-text-explicit: var(--color-gray-100);
-	--theme-field-focus: var(--color-gray-500);
+	--theme-field-focus: var(--color-gray-300);
 	--theme-form-muted: var(--color-gray-400);
 	--theme-form-hint: var(--color-gray-400);
 	--theme-form-border: var(--color-gray-800);
@@ -64,7 +64,7 @@
 
 	--theme-error: var(--color-red-400);
 	--theme-success: var(--color-green-400);
-	--theme-danger-text: var(--color-red-600);
+	--theme-danger-text: var(--color-red-400);
 	--theme-danger-hover: var(--color-red-950);
 	--theme-danger-border: var(--color-red-900);
 	--theme-danger-heading: var(--color-red-400);

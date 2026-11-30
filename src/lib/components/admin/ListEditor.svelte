@@ -43,6 +43,7 @@
 	let items = $state(untrack(() => structuredClone(savedItems)));
 	let formElement: HTMLFormElement | undefined = $state();
 	let rowsElement: HTMLDivElement | undefined = $state();
+	let addButton: HTMLButtonElement | undefined = $state();
 	const saveForm = pendingForm({ reset: false });
 	let showSaved = $derived(!!form?.success);
 
@@ -67,10 +68,14 @@
 		clearSaved();
 	}
 
-	function remove(index: number) {
+	async function remove(index: number) {
 		if (!confirm(`Remove "${itemName(items[index])}"?`)) return;
 		items.splice(index, 1);
 		clearSaved();
+
+		await tick();
+		const removeButtons = formElement?.querySelectorAll<HTMLButtonElement>('[data-remove]') ?? [];
+		(removeButtons[Math.min(index, removeButtons.length - 1)] ?? addButton)?.focus();
 	}
 
 	async function move(index: number, direction: 'up' | 'down') {
@@ -133,14 +138,24 @@
 							<span aria-hidden="true">↓</span>
 						</button>
 					{/if}
-					<button type="button" onclick={() => remove(i)} class="btn-remove">{removeLabel}</button>
+					<button
+						type="button"
+						data-remove
+						aria-label={`${removeLabel} "${itemName(item)}"`}
+						onclick={() => remove(i)}
+						class="btn-remove"
+					>
+						{removeLabel}
+					</button>
 				</div>
 			{/snippet}
-			{@render row(item, controls)}
+			<div role="group" aria-label={itemName(item)}>
+				{@render row(item, controls)}
+			</div>
 		{/each}
 	</div>
 
-	<button type="button" onclick={add} class="btn-add">{addLabel}</button>
+	<button bind:this={addButton} type="button" onclick={add} class="btn-add">{addLabel}</button>
 
 	<div class="flex flex-wrap items-center gap-3">
 		<SubmitButton pending={saveForm.pending} />

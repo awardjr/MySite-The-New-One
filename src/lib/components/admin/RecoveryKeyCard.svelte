@@ -36,7 +36,7 @@
 			onclick={copyRecoveryKey}
 			class="text-base font-semibold text-card-action hover:text-card-heading transition-colors"
 		>
-			{copied ? 'Copied!' : 'Copy code'}
+			<span aria-live="polite">{copied ? 'Copied!' : 'Copy code'}</span>
 		</button>
 	</div>
 	<p

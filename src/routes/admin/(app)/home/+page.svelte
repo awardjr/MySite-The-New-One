@@ -55,7 +55,15 @@
 		label="Name"
 		hint="This name is used any place we require name outside of custom content (for now)"
 	>
-		<input id="name" name="name" bind:value={name} oninput={clearSaved} required class="input" />
+		<input
+			id="name"
+			name="name"
+			bind:value={name}
+			oninput={clearSaved}
+			required
+			aria-describedby="name-hint"
+			class="input"
+		/>
 	</FormRow>
 
 	<FormRow id="tagline" label="Tagline">

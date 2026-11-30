@@ -21,7 +21,9 @@
 	let url = $derived(new URL(page.url.pathname, site.origin).href);
 
 	let imageUrl = $derived.by(() => {
-		const path = [image, site.shareImage].find((src) => src && !/\.svg$/i.test(src));
+		const path = [image, site.shareImage].find(
+			(src) => src && !/\.svg$/i.test(src) && URL.canParse(src, site.origin)
+		);
 		return path ? new URL(path, site.origin).href : undefined;
 	});
 </script>

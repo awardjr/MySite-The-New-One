@@ -144,7 +144,7 @@
 			<span
 				class="rounded-full bg-badge px-2.5 py-0.5 text-base font-semibold {data.twoFactorEnabled
 					? 'text-success'
-					: 'text-muted'}"
+					: 'text-badge-text'}"
 			>
 				{data.twoFactorEnabled ? 'On' : 'Off'}
 			</span>

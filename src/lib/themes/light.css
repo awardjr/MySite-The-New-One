@@ -59,7 +59,7 @@
 	--theme-file-button-hover: var(--color-gray-300);
 
 	--theme-error: var(--color-red-700);
-	--theme-success: var(--color-green-700);
+	--theme-success: var(--color-green-800);
 	--theme-danger-text: var(--color-red-700);
 	--theme-danger-hover: var(--color-red-50);
 	--theme-danger-border: var(--color-red-200);

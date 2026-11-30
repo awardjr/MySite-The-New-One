@@ -18,26 +18,20 @@
 	color-scheme: dark;
 }
 
-.page-scroller {
-	--footer-height: 0px;
-	--footer-visible: 0px;
-	scrollbar-gutter: stable both-edges;
-	background: linear-gradient(
-			to top,
-			var(--color-footer) calc(var(--footer-height) - 1px),
-			var(--color-chrome-border) 0 var(--footer-height),
-			var(--color-page) 0
-		)
-		local;
+:root:has(dialog[open]) {
+	overflow: hidden;
 }
 
-.page-scroller.footer-band {
-	background: linear-gradient(
-		to top,
-		var(--color-footer) calc(var(--footer-visible) - 1px),
-		var(--color-chrome-border) 0 var(--footer-visible),
-		var(--color-page) 0
-	);
+::placeholder {
+	color: color-mix(in oklab, currentcolor 75%, transparent);
+}
+
+@utility offset-scrollbar {
+	padding-left: calc(100vw - 100%);
+}
+
+@utility skip-link {
+	@apply sr-only rounded-lg bg-primary px-4 py-2 font-medium text-primary-text focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:px-4 focus:py-2;
 }
 
 @utility card {
@@ -94,11 +88,11 @@
 }
 
 @utility input-auth {
-	@apply w-full rounded-lg border border-field-border bg-field px-3 py-2 text-field-text-explicit focus:border-field-focus focus:outline-none;
+	@apply w-full rounded-lg border border-field-border bg-field px-3 py-2 text-field-text-explicit focus:border-field-focus;
 }
 
 @utility input-lg {
-	@apply w-full rounded-lg border border-field-border bg-field px-4 py-2.5 text-base text-field-text focus:outline-none;
+	@apply w-full rounded-lg border border-field-border bg-field px-4 py-2.5 text-base text-field-text;
 }
 
 @utility btn-primary {

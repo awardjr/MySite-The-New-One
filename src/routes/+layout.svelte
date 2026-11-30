@@ -2,50 +2,14 @@
 	import Header from './Header.svelte';
 	import Footer from './Footer.svelte';
 	import Lightbox from '#lib/components/Lightbox.svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { asset } from '$app/paths';
 	import { page } from '$app/state';
 	import { fade } from 'svelte/transition';
-	import type { Snapshot } from '@sveltejs/kit';
 	import './layout.css';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 	let siteName = $derived(data.siteName);
-	let scroller: HTMLDivElement | undefined = $state();
-
-	export const snapshot: Snapshot<number> = {
-		capture: () => scroller?.scrollTop ?? 0,
-		restore: (top) => scroller?.scrollTo(0, top)
-	};
-
-	afterNavigate(({ from, to, type }) => {
-		if (type === 'popstate') return;
-		if (from?.url.pathname !== to?.url.pathname && !to?.url.hash) scroller?.scrollTo(0, 0);
-	});
-
-	let paintFooterBand = $state(false);
-	$effect(() => {
-		const area = scroller;
-		const footer = area?.querySelector('footer');
-		if (!area || !footer) return;
-		paintFooterBand = !CSS.supports('-moz-appearance', 'none');
-
-		const update = () => {
-			const height = footer.offsetHeight;
-			const onScreen = area.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
-			area.style.setProperty('--footer-height', `${height}px`);
-			area.style.setProperty('--footer-visible', `${Math.min(Math.max(onScreen, 0), height)}px`);
-		};
-
-		const observer = new ResizeObserver(update);
-		observer.observe(area);
-		for (const child of area.children) observer.observe(child);
-		area.addEventListener('scroll', update, { passive: true });
-		return () => {
-			observer.disconnect();
-			area.removeEventListener('scroll', update);
-		};
-	});
 
 	const reduceMotion =
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,17 +19,20 @@
 	{#if page.error}
 		<title>{siteName ? `${page.error.message} - ${siteName}` : page.error.message}</title>
 	{/if}
+	<link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
 	<link rel="alternate" type="application/rss+xml" title="{siteName} blog" href="/blog/rss.xml" />
 </svelte:head>
 
-<div class="flex h-screen flex-col bg-page text-body transition-colors overflow-hidden">
-	<Header {siteName} sections={data.sections} />
-	<div
-		bind:this={scroller}
-		class={['page-scroller flex flex-1 flex-col overflow-y-auto', paintFooterBand && 'footer-band']}
-	>
-		<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-			<div class="grid">
+<div class="flex min-h-dvh flex-col bg-page text-body transition-colors">
+	<a href="#content" class="skip-link">Skip to content</a>
+	<Header sections={data.sections} />
+	<div class="flex-1 lg:offset-scrollbar">
+		<main
+			id="content"
+			tabindex="-1"
+			class="mx-auto w-full max-w-5xl scroll-mt-16 px-4 py-8 outline-none sm:px-6"
+		>
+			<div class="grid grid-cols-1">
 				{#key page.url.pathname}
 					<div
 						class="col-start-1 row-start-1"
@@ -77,7 +44,7 @@
 				{/key}
 			</div>
 		</main>
-		<Footer {siteName} />
 	</div>
+	<Footer {siteName} />
 	<Lightbox />
 </div>

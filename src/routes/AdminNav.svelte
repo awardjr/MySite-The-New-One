@@ -28,6 +28,7 @@
 		{@const isActive = isAdminItemActive(item.href)}
 		<a
 			href={item.href}
+			aria-current={isActive ? 'page' : undefined}
 			onclick={mobile ? closeMobileMenu : undefined}
 			class="rounded-lg {mobile ? 'px-3 py-2' : 'px-2.5 py-1.5'} text-base transition-colors {mobile
 				? ''
@@ -56,7 +57,7 @@
 		>
 
 		{#if !isAuthPage}
-			<nav class="hidden lg:flex lg:items-center lg:gap-1">
+			<nav aria-label="Admin" class="hidden lg:flex lg:items-center lg:gap-1">
 				{@render adminLinks(false)}
 			</nav>
 		{/if}
@@ -80,6 +81,7 @@
 
 {#if menuOpen}
 	<nav
+		aria-label="Admin"
 		transition:slide|global={{ duration: 69 }}
 		class="border-t border-chrome-border px-4 py-3 lg:hidden"
 	>

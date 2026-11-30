@@ -135,10 +135,22 @@ describe('renderPostHtml', () => {
 		expect(html).not.toContain('localhost');
 	});
 
-	it('leaves posts without embeds untouched', () => {
-		const stored = sanitizePostHtml(
-			'<p>a &amp; b</p><div class="tableWrapper"><table></table></div>'
-		);
+	it('leaves posts without embeds or scrolling blocks untouched', () => {
+		const stored = sanitizePostHtml('<p>a &amp; b</p><p>&lt;pre&gt;</p>');
 		expect(renderPostHtml(stored, 'ideabutt.com')).toBe(stored);
+	});
+
+	it('lets the keyboard scroll code blocks and tables', () => {
+		const stored = sanitizePostHtml(
+			'<pre><code>x</code></pre><div class="tableWrapper"><table></table></div>'
+		);
+		expect(renderPostHtml(stored, 'ideabutt.com')).toBe(
+			'<pre tabindex="0"><code>x</code></pre><div tabindex="0" class="tableWrapper"><table></table></div>'
+		);
+	});
+
+	it('does not change code blocks inside an HTML embed', () => {
+		const stored = '<div data-html-embed="&lt;pre&gt;x&lt;/pre&gt;"></div>';
+		expect(renderPostHtml(stored, 'ideabutt.com')).toBe('<div data-html-embed><pre>x</pre></div>');
 	});
 });

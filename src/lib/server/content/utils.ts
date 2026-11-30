@@ -93,6 +93,7 @@ export function sanitizePostHtml(dirty: string): string {
 const HTML_EMBED = /<div data-html-embed="([^"]*)"><\/div>/g;
 const TWITCH_PARENT =
 	/(src="https:\/\/(?:player|clips)\.twitch\.tv\/[^"]*?(?:\?|&amp;)parent=)[^&"]*/g;
+const SCROLLING_BLOCK = /<(?:pre(?=[\s>])|div(?= class="tableWrapper"))/g;
 const ATTRIBUTE_ENTITIES: Record<string, string> = {
 	'&amp;': '&',
 	'&lt;': '<',
@@ -102,6 +103,7 @@ const ATTRIBUTE_ENTITIES: Record<string, string> = {
 
 export function renderPostHtml(html: string, hostname: string): string {
 	return html
+		.replace(SCROLLING_BLOCK, '$& tabindex="0"')
 		.replace(TWITCH_PARENT, (_match, prefix: string) => prefix + encodeURIComponent(hostname))
 		.replace(HTML_EMBED, (_match, escaped: string) => {
 			const raw = escaped.replace(/&(?:amp|lt|gt|quot);/g, (entity) => ATTRIBUTE_ENTITIES[entity]);

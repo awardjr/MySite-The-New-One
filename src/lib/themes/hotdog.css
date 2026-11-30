@@ -17,9 +17,9 @@
 	--theme-nav-hover: var(--color-yellow-500);
 	--theme-menu-icon: var(--color-yellow-500);
 	--theme-menu-hover: var(--color-red-800);
-	--theme-nav-active: var(--color-red-800);
-	--theme-nav-surface-hover: var(--color-red-800);
-	--theme-admin-nav-hover: var(--color-gray-950);
+	--theme-nav-active: var(--color-red-900);
+	--theme-nav-surface-hover: var(--color-red-900);
+	--theme-admin-nav-hover: var(--color-yellow-500);
 
 	--theme-menu-border: var(--color-yellow-400);
 
@@ -36,7 +36,7 @@
 	--theme-card-label: var(--color-black);
 	--theme-card-ring: var(--color-black);
 	--theme-badge: var(--color-red-800);
-	--theme-badge-text: var(--color-yellow-500);
+	--theme-badge-text: var(--color-yellow-400);
 
 	--theme-primary: var(--color-yellow-500);
 	--theme-primary-text: var(--color-black);
@@ -72,7 +72,7 @@
 	--theme-image-placeholder: var(--color-red-800);
 	--theme-image-placeholder-text: var(--color-yellow-100);
 
-	--theme-score-label: var(--color-red-800);
+	--theme-score-label: var(--color-red-900);
 	--theme-score-caption: var(--color-yellow-200);
 	--theme-score-value: var(--color-yellow-200);
 

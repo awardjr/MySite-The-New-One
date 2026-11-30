@@ -110,4 +110,16 @@ jobs:
              podman pull '$IMAGE:$GITHUB_SHA'
              podman tag '$IMAGE:$GITHUB_SHA' '$IMAGE:latest'
              systemctl --user restart mysite.service
+             healthy=
+             for attempt in \$(seq 1 30); do
+               if podman healthcheck run mysite >/dev/null 2>&1; then
+                 healthy=yes
+                 break
+               fi
+               sleep 2
+             done
+             if [ -z \"\$healthy\" ]; then
+               echo '::error::mysite did not become healthy after the restart. Check journalctl --user -u mysite.service on the server.'
+               exit 1
+             fi
              podman image prune -f"

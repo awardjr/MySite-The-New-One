@@ -28,13 +28,19 @@
 		<div
 			class="grid grid-cols-1 gap-2 rounded-lg border border-form-border p-3 sm:grid-cols-[1fr_2fr_auto_auto] sm:items-center"
 		>
-			<input bind:value={link.label} placeholder="Label (e.g. LinkedIn)" class="input-compact" />
+			<input
+				bind:value={link.label}
+				aria-label="Label"
+				placeholder="Label (e.g. LinkedIn)"
+				class="input-compact"
+			/>
 			<input
 				bind:value={link.href}
+				aria-label="URL"
 				placeholder="URL (e.g. https://... or mailto:you@example.com)"
 				class="input-compact"
 			/>
-			<select bind:value={link.icon} class="input-compact">
+			<select bind:value={link.icon} aria-label="Icon" class="input-compact">
 				{#each iconOptions as iconKey (iconKey)}
 					<option value={iconKey}>{iconKey}</option>
 				{/each}
@@ -42,7 +48,8 @@
 			{@render controls()}
 			<textarea
 				bind:value={link.description}
-				placeholder="Description shown on hover"
+				aria-label="Description"
+				placeholder="Description"
 				rows="2"
 				class="input-compact col-span-full"></textarea>
 		</div>

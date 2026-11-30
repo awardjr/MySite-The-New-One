@@ -39,14 +39,21 @@
 >
 	{#snippet row(item: WorkItem, controls: Snippet)}
 		<div class="space-y-2 rounded-lg border border-form-border p-3">
-			<input bind:value={item.title} placeholder="Title" class="input-compact w-full" />
+			<input
+				bind:value={item.title}
+				aria-label="Title"
+				placeholder="Title"
+				class="input-compact w-full"
+			/>
 			<textarea
 				bind:value={item.description}
+				aria-label="Description"
 				placeholder="Description"
 				rows="3"
 				class="input-compact w-full"></textarea>
 			<input
 				bind:value={item.link}
+				aria-label="Link URL"
 				placeholder="Link URL (optional)"
 				type="url"
 				class="input-compact w-full"

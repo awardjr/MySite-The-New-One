@@ -49,6 +49,7 @@
 		bind:value
 		oninput={() => onchange?.()}
 		{placeholder}
+		aria-label={label ? undefined : 'Image URL or path'}
 		class="input text-base"
 	/>
 
@@ -56,17 +57,18 @@
 		<input
 			bind:this={fileInput}
 			type="file"
+			aria-label={label ? `Upload ${label.toLowerCase()}` : 'Upload image'}
 			accept={Object.keys(UPLOAD_IMAGE_TYPES).join(',')}
 			onchange={handleFileChange}
-			class="text-base text-form-muted file:mr-3 file:rounded-lg file:border-0 file:bg-file-button file:px-3 file:py-1.5 file:text-base file:font-medium file:text-file-button-text hover:file:bg-file-button-hover"
+			class="max-w-full text-base text-form-muted file:mr-3 file:rounded-lg file:border-0 file:bg-file-button file:px-3 file:py-1.5 file:text-base file:font-medium file:text-file-button-text hover:file:bg-file-button-hover"
 		/>
 		{#if uploading}
-			<span class="text-base text-form-hint">Uploading…</span>
+			<span role="status" class="text-base text-form-hint">Uploading…</span>
 		{/if}
 	</div>
 
 	{#if error}
-		<p class="text-base text-error">{error}</p>
+		<p role="alert" class="text-base text-error">{error}</p>
 	{/if}
 
 	{#if value}

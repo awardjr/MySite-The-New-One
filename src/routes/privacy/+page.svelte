@@ -10,7 +10,7 @@
 <PageMeta title="Privacy" description="How the site handles your information." />
 
 <section class="py-6 sm:py-10">
-	<PageHeading headline="Privacy" subtitle="Last updated November 20, 2026" />
+	<PageHeading headline="Privacy" subtitle="Last updated November 30, 2026" />
 
 	<div class="mt-8 max-w-3xl space-y-8 text-lg leading-relaxed text-copy">
 		<p>
@@ -31,10 +31,12 @@
 			<h2 class="text-xl font-bold text-heading">What the server stores</h2>
 			<p>
 				The server gets your IP address and standard browser info like all other sites but doesn't
-				store them unless an error occurs. If this changes in the future for any reason, this page
-				will be updated. If you would like to be updated when this page is changed, please subscribe
-				to the RSS feed in the Posts section of the site. I will create a post explaining why the
-				change was made.
+				store them unless an error occurs or someone tries to access non-public areas of the site.
+				Those attempts store the IP address as a security measure, and it's deleted automatically,
+				generally within two hours. If this changes in the future for any reason, this page will be
+				updated. If you would like to be updated when this page is changed, please subscribe to the
+				RSS feed in the Posts section of the site. I will create a post explaining why the change
+				was made.
 			</p>
 		</div>
 

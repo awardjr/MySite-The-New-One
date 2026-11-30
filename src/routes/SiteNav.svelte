@@ -8,11 +8,7 @@
 
 	type Sections = LayoutData['sections'];
 
-	let {
-		siteName,
-		sections,
-		menuOpen = $bindable()
-	}: { siteName: string; sections: Sections; menuOpen: boolean } = $props();
+	let { sections, menuOpen = $bindable() }: { sections: Sections; menuOpen: boolean } = $props();
 
 	const allNavItems: { href: string; label: string; section?: keyof Sections }[] = [
 		{ href: resolve('/'), label: 'Home' },
@@ -60,61 +56,53 @@
 
 <svelte:window onresize={updateBars} />
 
-<div class="mx-auto flex h-16 max-w-7/10 max-lg:max-w-none items-center justify-between px-4">
+<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
 	<div class="flex md:hidden">
 		<MenuButton label="Toggle navigation menu" bind:open={menuOpen} />
 	</div>
 
-	<div class="flex items-center gap-6">
-		<a
-			aria-label="Home"
-			class="text-base font-bold tracking-tight text-heading"
-			href={resolve('/')}
-			onclick={closeMobileMenu}
-		>
-			{siteName}
-		</a>
-		<nav
-			class="relative hidden md:flex md:items-center md:gap-4"
-			onmouseleave={() => (hoveredIndex = null)}
-		>
-			{#each navItems as item, i (item.href)}
-				{@const isActive = page.url.pathname === item.href}
-				<a
-					bind:this={navLinks[i]}
-					href={item.href}
-					onmouseenter={() => (hoveredIndex = i)}
-					onfocus={() => (hoveredIndex = i)}
-					onblur={() => (hoveredIndex = null)}
-					class="pb-1 text-xl transition-colors {isActive
-						? 'font-semibold text-heading'
-						: 'text-nav-text hover:text-nav-hover'}"
-				>
-					{item.label}
-				</a>
-			{/each}
-			<span
-				aria-hidden="true"
-				class="pointer-events-none absolute left-0 h-0.5 rounded bg-(--theme-nav-decoration-dim,color-mix(in_oklab,var(--color-nav-decoration),black_45%)) transition-opacity duration-300 motion-reduce:transition-none"
-				style:width="{activeBar.width}px"
-				style:top="{activeBar.top}px"
-				style:transform="translateX({activeBar.left}px)"
-				style:opacity={hoveredIndex !== null && hoveredIndex !== activeIndex && activeBar.width
-					? 1
-					: 0}
-			></span>
-			<span
-				aria-hidden="true"
-				class="pointer-events-none absolute left-0 h-0.5 rounded bg-nav-decoration motion-reduce:transition-none {underlineReady
-					? 'transition-[transform,width,opacity] duration-300 ease-out'
-					: ''}"
-				style:width="{underline.width}px"
-				style:top="{underline.top}px"
-				style:transform="translateX({underline.left}px)"
-				style:opacity={underline.width ? 1 : 0}
-			></span>
-		</nav>
-	</div>
+	<nav
+		aria-label="Main"
+		class="relative hidden md:flex md:items-center md:gap-4"
+		onmouseleave={() => (hoveredIndex = null)}
+	>
+		{#each navItems as item, i (item.href)}
+			{@const isActive = page.url.pathname === item.href}
+			<a
+				bind:this={navLinks[i]}
+				href={item.href}
+				aria-current={isActive ? 'page' : undefined}
+				onmouseenter={() => (hoveredIndex = i)}
+				onfocus={() => (hoveredIndex = i)}
+				onblur={() => (hoveredIndex = null)}
+				class="pb-1 text-xl transition-colors {isActive
+					? 'font-semibold text-heading'
+					: 'text-nav-text hover:text-nav-hover'}"
+			>
+				{item.label}
+			</a>
+		{/each}
+		<span
+			aria-hidden="true"
+			class="pointer-events-none absolute left-0 h-0.5 rounded bg-(--theme-nav-decoration-dim,color-mix(in_oklab,var(--color-nav-decoration),black_45%)) transition-opacity duration-300 motion-reduce:transition-none"
+			style:width="{activeBar.width}px"
+			style:top="{activeBar.top}px"
+			style:transform="translateX({activeBar.left}px)"
+			style:opacity={hoveredIndex !== null && hoveredIndex !== activeIndex && activeBar.width
+				? 1
+				: 0}
+		></span>
+		<span
+			aria-hidden="true"
+			class="pointer-events-none absolute left-0 h-0.5 rounded bg-nav-decoration motion-reduce:transition-none {underlineReady
+				? 'transition-[transform,width,opacity] duration-300 ease-out'
+				: ''}"
+			style:width="{underline.width}px"
+			style:top="{underline.top}px"
+			style:transform="translateX({underline.left}px)"
+			style:opacity={underline.width ? 1 : 0}
+		></span>
+	</nav>
 
 	<div class="flex items-center gap-2">
 		<ThemeToggle />
@@ -123,6 +111,7 @@
 
 {#if menuOpen}
 	<nav
+		aria-label="Main"
 		transition:slide|global={{ duration: 150 }}
 		class="border-t border-chrome-border px-4 py-3 md:hidden"
 	>
@@ -131,6 +120,7 @@
 				{@const isActive = page.url.pathname === item.href}
 				<a
 					href={item.href}
+					aria-current={isActive ? 'page' : undefined}
 					onclick={closeMobileMenu}
 					class="rounded px-2 py-1.5 text-base transition-colors {isActive
 						? 'bg-nav-active font-semibold text-heading'

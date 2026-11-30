@@ -102,9 +102,7 @@ export function saveHeadlineForPage(page: string, headline: string, subtitle: st
 }
 
 export function createPost(post: Post): boolean {
-	if (readContent().blog.some((existing) => existing.slug === post.slug)) return false;
-	write(() => insertPost(post));
-	return true;
+	return write(() => insertPost(post));
 }
 
 export function updatePost(slug: string, fields: PostFields): boolean {

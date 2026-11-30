@@ -24,11 +24,6 @@ export async function isAdminConfigured(): Promise<boolean> {
 	return (await context.internalAdapter.countTotalUsers()) > 0;
 }
 
-export async function getAdminProfile(): Promise<{ username: string; email: string } | null> {
-	const admin = await getAdmin();
-	return admin && { username: admin.displayUsername || admin.username, email: admin.email };
-}
-
 export async function isSignedIn(headers: Headers): Promise<boolean> {
 	return (await auth.api.getSession({ headers })) !== null;
 }

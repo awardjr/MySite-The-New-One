@@ -11,7 +11,6 @@ import { TableKit } from '@tiptap/extension-table';
 import TextAlign from '@tiptap/extension-text-align';
 import Twitch from '@tiptap/extension-twitch';
 import Youtube from '@tiptap/extension-youtube';
-import SearchAndReplace from '@sereneinserenade/tiptap-search-and-replace';
 import { UPLOAD_IMAGE_TYPES } from '#lib/imageTypes.js';
 import { HtmlEmbed } from './htmlEmbed';
 
@@ -60,8 +59,7 @@ export function createEditor({
 					if (!html) onFiles(editor, files);
 				},
 				onDrop: (editor, files, pos) => onFiles(editor, files, pos)
-			}),
-			SearchAndReplace
+			})
 		]
 	});
 }

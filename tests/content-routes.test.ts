@@ -60,6 +60,8 @@ const emptyHome = {
 	featuredWorks: []
 };
 const json = (value: unknown) => JSON.stringify(value);
+const saveRows = (action: Parameters<typeof submit>[0], field: string, rows: unknown[]) =>
+	submit(action, { fields: { [field]: json(rows) } });
 
 beforeEach(() => {
 	vi.stubEnv('ORIGIN', '');
@@ -312,21 +314,17 @@ describe('admin list editors', () => {
 	});
 
 	it('cleans works, dropping untitled rows and unsafe links', async () => {
-		const { data } = await submit(adminWorks.actions.save, {
-			fields: {
-				items: json([
-					{
-						id: '',
-						title: ' Game ',
-						description: ' D ',
-						image: ' /i.png ',
-						link: 'javascript:alert(1)',
-						platforms: [' PC ', '', 'Mac']
-					},
-					{ title: '   ' }
-				])
-			}
-		});
+		const { data } = await saveRows(adminWorks.actions.save, 'items', [
+			{
+				id: '',
+				title: ' Game ',
+				description: ' D ',
+				image: ' /i.png ',
+				link: 'javascript:alert(1)',
+				platforms: [' PC ', '', 'Mac']
+			},
+			{ title: '   ' }
+		]);
 		expect(data.notice).toBe('Saved. Skipped 1 row without a title. Removed 1 unsafe link.');
 
 		const items = readContent().works;
@@ -348,14 +346,10 @@ describe('admin list editors', () => {
 	});
 
 	it('cleans press items, dropping untitled rows and unsafe links', async () => {
-		const { data } = await submit(adminPress.actions.save, {
-			fields: {
-				items: json([
-					{ outlet: ' O ', title: ' T ', summary: ' S ', href: 'data:text/html,x', date: ' D ' },
-					{ outlet: 'No title' }
-				])
-			}
-		});
+		const { data } = await saveRows(adminPress.actions.save, 'items', [
+			{ outlet: ' O ', title: ' T ', summary: ' S ', href: 'data:text/html,x', date: ' D ' },
+			{ outlet: 'No title' }
+		]);
 		expect(data.notice).toBe('Saved. Skipped 1 row without a title. Removed 1 unsafe link.');
 
 		expect(readContent().press).toEqual([
@@ -364,15 +358,11 @@ describe('admin list editors', () => {
 	});
 
 	it('keeps only contact links with a label and a safe address', async () => {
-		const { data } = await submit(adminContact.actions.save, {
-			fields: {
-				links: json([
-					{ label: ' Mail ', href: ' mailto:me@ideabutt.com ', description: ' Hi ' },
-					{ label: 'Unsafe', href: 'javascript:alert(1)' },
-					{ label: '', href: 'https://ideabutt.com' }
-				])
-			}
-		});
+		const { data } = await saveRows(adminContact.actions.save, 'links', [
+			{ label: ' Mail ', href: ' mailto:me@ideabutt.com ', description: ' Hi ' },
+			{ label: 'Unsafe', href: 'javascript:alert(1)' },
+			{ label: '', href: 'https://ideabutt.com' }
+		]);
 		expect(data.notice).toBe('Saved. Skipped 2 rows without a label and a safe link.');
 
 		expect(readContent().contact).toEqual([
@@ -381,20 +371,16 @@ describe('admin list editors', () => {
 	});
 
 	it('cleans pinball machines and their mode scores', async () => {
-		const { data } = await submit(adminPinball.actions.save, {
-			fields: {
-				machines: json([
-					{
-						name: ' Machine ',
-						image: ' /m.png ',
-						highScore: ' 100 ',
-						modeScores: [{ mode: ' Multiball ', score: ' 5 ' }, { mode: ' ', score: '1' }, null]
-					},
-					{ name: 'No modes', modeScores: 'not a list' },
-					{ name: '  ' }
-				])
-			}
-		});
+		const { data } = await saveRows(adminPinball.actions.save, 'machines', [
+			{
+				name: ' Machine ',
+				image: ' /m.png ',
+				highScore: ' 100 ',
+				modeScores: [{ mode: ' Multiball ', score: ' 5 ' }, { mode: ' ', score: '1' }, null]
+			},
+			{ name: 'No modes', modeScores: 'not a list' },
+			{ name: '  ' }
+		]);
 		expect(data.notice).toBe('Saved. Skipped 1 row without a name.');
 
 		expect(readContent().pinball).toEqual([
@@ -459,10 +445,35 @@ describe('page headline forms', () => {
 	});
 });
 
+describe('admin blog index', () => {
+	it('lists published posts and drafts in order with only summary fields', async () => {
+		createPost(post('published'));
+		createPost(post('draft', { draft: true }));
+
+		const { data } = await loadPage(adminBlog.load);
+		expect(data.posts).toStrictEqual([
+			{ slug: 'published', title: 'Title published', date: '2024-01-02', draft: false },
+			{ slug: 'draft', title: 'Title draft', date: '2024-01-02', draft: true }
+		]);
+	});
+});
+
 describe('admin blog editor', () => {
 	const slugs = () => readContent().blog.map((p) => p.slug);
 	const create = (fields: Record<string, string>) =>
 		submit(adminNewPost.actions.default, { fields });
+
+	it('uses the database to reject a slug inserted after the content cache was read', () => {
+		readContent();
+		testDb
+			.prepare(
+				'INSERT INTO posts (slug, title, date, image, preview, content, draft, sort_order) VALUES (@slug, @title, @date, @image, @preview, @content, @draft, 0)'
+			)
+			.run({ ...post('taken', { title: 'Existing post' }), draft: 0 });
+
+		expect(createPost(post('taken', { title: 'New post' }))).toBe(false);
+		expect(readContent().blog).toMatchObject([{ slug: 'taken', title: 'Existing post' }]);
+	});
 
 	it('derives the slug from the slug field or the title', async () => {
 		for (const [title, slug, expected] of [

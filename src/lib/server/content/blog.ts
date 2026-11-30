@@ -21,6 +21,7 @@ const appendBlogPostStmt = db.prepare(`
 	INSERT INTO posts (slug, title, date, image, preview, content, draft, sort_order)
 	VALUES (@slug, @title, @date, @image, @preview, @content, @draft,
 		(SELECT COALESCE(MAX(sort_order), -1) + 1 FROM posts))
+	ON CONFLICT(slug) DO NOTHING
 `);
 const updateBlogPostStmt = db.prepare(`
 	UPDATE posts
@@ -35,8 +36,8 @@ export function getBlog(): Post[] {
 	return rows.map((row) => ({ ...row, draft: Boolean(row.draft) }));
 }
 
-export function insertPost(post: Post): void {
-	appendBlogPostStmt.run({ ...post, draft: post.draft ? 1 : 0 });
+export function insertPost(post: Post): boolean {
+	return appendBlogPostStmt.run({ ...post, draft: post.draft ? 1 : 0 }).changes > 0;
 }
 
 export function updatePostBySlug(slug: string, fields: PostFields): boolean {

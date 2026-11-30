@@ -23,6 +23,23 @@
 	}
 </script>
 
+{#snippet adminLinks(mobile: boolean)}
+	{#each adminNavItems as item (item.href)}
+		{@const isActive = isAdminItemActive(item.href)}
+		<a
+			href={item.href}
+			onclick={mobile ? closeMobileMenu : undefined}
+			class="rounded-lg {mobile ? 'px-3 py-2' : 'px-2.5 py-1.5'} text-base transition-colors {mobile
+				? ''
+				: 'whitespace-nowrap xl:text-lg'} {isActive
+				? 'bg-nav-active font-semibold text-heading'
+				: 'text-nav-text hover:bg-nav-surface-hover hover:text-admin-nav-hover'}"
+		>
+			{item.label}
+		</a>
+	{/each}
+{/snippet}
+
 <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
 	{#if !isAuthPage}
 		<div class="flex lg:hidden">
@@ -40,17 +57,7 @@
 
 		{#if !isAuthPage}
 			<nav class="hidden lg:flex lg:items-center lg:gap-1">
-				{#each adminNavItems as item (item.href)}
-					{@const isActive = isAdminItemActive(item.href)}
-					<a
-						href={item.href}
-						class="rounded-lg px-2.5 py-1.5 text-base whitespace-nowrap transition-colors xl:text-lg {isActive
-							? 'bg-nav-active font-semibold text-heading'
-							: 'text-nav-text hover:bg-nav-surface-hover hover:text-admin-nav-hover'}"
-					>
-						{item.label}
-					</a>
-				{/each}
+				{@render adminLinks(false)}
 			</nav>
 		{/if}
 	</div>
@@ -85,18 +92,7 @@
 			>
 
 			{#if !isAuthPage}
-				{#each adminNavItems as item (item.href)}
-					{@const isActive = isAdminItemActive(item.href)}
-					<a
-						href={item.href}
-						onclick={closeMobileMenu}
-						class="rounded-lg px-3 py-2 text-base transition-colors {isActive
-							? 'bg-nav-active font-semibold text-heading'
-							: 'text-nav-text hover:bg-nav-surface-hover hover:text-admin-nav-hover'}"
-					>
-						{item.label}
-					</a>
-				{/each}
+				{@render adminLinks(true)}
 				<form
 					method="POST"
 					action={resolve('admin/logout')}

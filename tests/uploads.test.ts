@@ -14,7 +14,8 @@ const { uploadDir } = await vi.hoisted(async () => {
 });
 
 import { outcome } from './route-helpers';
-import { resolveUploadPath, saveUploadedImage } from '#lib/server/uploads.js';
+import { resolveUploadPath } from '#lib/server/uploadPath.js';
+import { saveUploadedImage } from '#lib/server/uploads.js';
 import { POST as uploadEndpoint } from '../src/routes/admin/upload/+server';
 import { GET as serveUpload } from '../src/routes/uploads/[...path]/+server';
 

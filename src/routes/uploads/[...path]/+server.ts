@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { error } from '@sveltejs/kit';
 import etag from 'etag';
 import fresh from 'fresh';
-import { resolveUploadPath } from '#lib/server/uploads.js';
+import { resolveUploadPath } from '#lib/server/uploadPath.js';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, request }) => {

@@ -1,4 +1,4 @@
-<script lang="ts" generics="T">
+<script lang="ts" generics="T extends object">
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { pendingForm } from '#lib/pendingForm.svelte.js';
@@ -51,7 +51,9 @@
 		if (!form?.success || !element) return;
 		untrack(() => {
 			if (formHasChanges(element)) return;
-			items = structuredClone(savedItems);
+			const saved = structuredClone(savedItems);
+			if (saved.length === items.length) items.forEach((item, i) => Object.assign(item, saved[i]));
+			else items = saved;
 			void tick().then(() => acceptCurrentValue(element, field));
 		});
 	});
@@ -106,7 +108,7 @@
 	<input type="hidden" name={field} value={JSON.stringify(items)} />
 
 	<div bind:this={rowsElement} class="space-y-3">
-		{#each items as item, i (i)}
+		{#each items as item, i (item)}
 			{#snippet controls()}
 				<div class="flex flex-wrap items-center gap-2">
 					{#if reorderable}

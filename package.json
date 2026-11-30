@@ -56,7 +56,6 @@
 		"@fortawesome/free-brands-svg-icons": "^7.3.1",
 		"@fortawesome/free-solid-svg-icons": "^7.3.1",
 		"@node-rs/argon2": "^2.2.2",
-		"@sereneinserenade/tiptap-search-and-replace": "^0.2.2",
 		"@sindresorhus/slugify": "^4.0.1",
 		"@tiptap/core": "^3.34.0",
 		"@tiptap/extension-file-handler": "^3.34.0",
@@ -94,7 +93,6 @@
 		"better-sqlite3@13.0.3": true
 	},
 	"imports": {
-		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
 	}
 }

@@ -5,7 +5,13 @@ import { text } from '#lib/server/forms.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
-	return { posts: readContent().blog, ...getHeadlineForPage('blog') };
+	const posts = readContent().blog.map(({ slug, title, date, draft }) => ({
+		slug,
+		title,
+		date,
+		draft
+	}));
+	return { posts, ...getHeadlineForPage('blog') };
 };
 
 export const actions: Actions = {

@@ -18,7 +18,7 @@ export const RESET_TOKEN_PREFIX = 'reset-password:';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 const RESET_TOKEN_MAX_AGE_SECONDS = 15 * 60;
 
-export async function storedResetIdentifier(token: string): Promise<string> {
+async function storedResetIdentifier(token: string): Promise<string> {
 	const digest = await createHash('SHA-256').digest(
 		new TextEncoder().encode(RESET_TOKEN_PREFIX + token)
 	);

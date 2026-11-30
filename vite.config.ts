@@ -33,7 +33,12 @@ export default defineConfig({
 		rolldownOptions: { output: { comments: { legal: true } } }
 	},
 	environments: {
-		client: { build: { license: { fileName: LICENSES_FILE } } }
+		client: {
+			resolve: process.env.VITEST
+				? { conditions: ['browser', 'module', 'development|production'] }
+				: undefined,
+			build: { license: { fileName: LICENSES_FILE } }
+		}
 	},
 	plugins: [
 		utf8LicensesFile,

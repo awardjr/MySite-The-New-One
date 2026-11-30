@@ -23,7 +23,6 @@ import {
 import { getTestDb } from './test-db';
 import {
 	getAdmin,
-	getAdminProfile,
 	isAdminConfigured,
 	isValidResetToken,
 	requestEmailPasswordReset,
@@ -262,7 +261,10 @@ describe('first-time setup page', () => {
 		const result = await submit(setup.actions.default, { fields: validFields, cookies });
 
 		expect(result.kind).toBe('ok');
-		expect(await getAdminProfile()).toEqual({ username: 'Owner', email: 'owner@ideabutt.com' });
+		expect(await getAdmin()).toMatchObject({
+			displayUsername: 'Owner',
+			email: 'owner@ideabutt.com'
+		});
 		expect(await passwordMatches(NEW_PASSWORD)).toBe(true);
 		expect(await recoveryKeyMatches(result.data.recoveryKey)).toBe(true);
 		expect(await hasSession(cookies)).toBe(true);
@@ -328,7 +330,7 @@ describe('first-time setup page', () => {
 		const result = await submit(setup.actions.default, { fields: validFields, cookies });
 
 		expect(result).toMatchObject({ kind: 'redirect', location: '/admin/login' });
-		expect((await getAdminProfile())?.username).toBe('admin');
+		expect((await getAdmin())?.username).toBe('admin');
 		expect(await passwordMatches(PASSWORD)).toBe(true);
 		expect(cookies.values.size).toBe(0);
 		expect((await submit(setup.actions.default)).location).toBe('/admin/login');
@@ -581,8 +583,8 @@ describe('account settings', () => {
 
 			expect((await update({ ...profile, ...RIGHT })).data).toEqual({ profileSuccess: true });
 			expect(await isValidResetToken(token)).toBe(false);
-			expect(await getAdminProfile()).toEqual({
-				username: 'Renamed',
+			expect(await getAdmin()).toMatchObject({
+				displayUsername: 'Renamed',
 				email: 'renamed@ideabutt.com'
 			});
 			expect((await signIn(PASSWORD, 'renamed')).values.size).toBeGreaterThan(0);
@@ -603,7 +605,7 @@ describe('account settings', () => {
 				});
 			}
 
-			expect((await getAdminProfile())?.username).toBe('admin');
+			expect((await getAdmin())?.username).toBe('admin');
 			expect(await isValidResetToken(token)).toBe(true);
 		});
 	});
@@ -758,7 +760,7 @@ describe('account settings', () => {
 				}
 			}
 
-			expect((await getAdminProfile())?.username).toBe('admin');
+			expect((await getAdmin())?.username).toBe('admin');
 			expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(true);
 			expect(await twoFactorEnabled()).toBe(true);
 		});

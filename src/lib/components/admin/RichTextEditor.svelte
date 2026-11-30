@@ -10,8 +10,6 @@
 		faAlignLeft,
 		faAlignRight,
 		faBold,
-		faChevronDown,
-		faChevronUp,
 		faCode,
 		faEraser,
 		faFileCode,
@@ -22,7 +20,6 @@
 		faLink,
 		faListOl,
 		faListUl,
-		faMagnifyingGlass,
 		faMinus,
 		faOutdent,
 		faPuzzlePiece,
@@ -57,7 +54,7 @@
 		name?: string;
 	} = $props();
 
-	type Panel = 'link' | 'image' | 'youtube' | 'twitch' | 'html' | 'alt' | 'find';
+	type Panel = 'link' | 'image' | 'youtube' | 'twitch' | 'html' | 'alt';
 	type Tool = {
 		label: string;
 		icon?: IconDefinition;
@@ -79,9 +76,6 @@
 	let url = $state('');
 	let alt = $state('');
 	let embedHtml = $state('');
-	let searchTerm = $state('');
-	let replaceTerm = $state('');
-	let caseSensitive = $state(false);
 
 	const headingLevels = [2, 3, 4] as const;
 
@@ -191,8 +185,7 @@
 				icon: faMinus,
 				run: (editor) => editor.chain().focus().setHorizontalRule().run()
 			}
-		],
-		[togglePanelTool('Find and replace', faMagnifyingGlass, 'find')]
+		]
 	];
 
 	const tableTools: Tool[] = [
@@ -273,7 +266,6 @@
 		}
 		const editor = current?.editor;
 		if (!editor) return;
-		if (panel === 'find') editor.commands.setSearchTerm('');
 		panelError = '';
 		alt = '';
 		url = '';
@@ -282,20 +274,11 @@
 		if (target === 'html') {
 			embedHtml = editor.isActive('htmlEmbed') ? attribute(editor, 'htmlEmbed', 'html') : '';
 		}
-		if (target === 'find') {
-			const { from, to } = editor.state.selection;
-			const selected = editor.state.doc.textBetween(from, to, ' ');
-			if (selected && !selected.includes('\n')) searchTerm = selected;
-			panel = target;
-			search();
-			return;
-		}
 		panel = target;
 	}
 
 	function closePanel() {
 		const editor = current?.editor;
-		if (panel === 'find') editor?.commands.setSearchTerm('');
 		panel = null;
 		panelError = '';
 		editor?.commands.focus();
@@ -437,60 +420,6 @@
 		if (!editor || files.length === 0) return;
 		closePanel();
 		insertImages(editor, files);
-	}
-
-	function search() {
-		current?.editor
-			.chain()
-			.setSearchTerm(searchTerm)
-			.setCaseSensitive(caseSensitive)
-			.resetIndex()
-			.run();
-		showResult();
-	}
-
-	function showResult() {
-		const editor = current?.editor;
-		if (!editor) return;
-		const { results, resultIndex } = editor.storage.searchAndReplace;
-		const result = results[resultIndex];
-		if (result) editor.chain().setTextSelection(result).scrollIntoView().run();
-	}
-
-	function nextResult() {
-		current?.editor.commands.nextSearchResult();
-		showResult();
-	}
-
-	function previousResult() {
-		current?.editor.commands.previousSearchResult();
-		showResult();
-	}
-
-	function replaceOne() {
-		const editor = current?.editor;
-		if (!editor) return;
-		editor.commands.setReplaceTerm(replaceTerm);
-		editor.commands.replace();
-		showResult();
-	}
-
-	function replaceAll() {
-		const editor = current?.editor;
-		if (!editor) return;
-		editor.commands.setReplaceTerm(replaceTerm);
-		editor.commands.replaceAll();
-	}
-
-	function findKey(event: KeyboardEvent) {
-		if (event.key === 'Enter') {
-			event.preventDefault();
-			if (event.shiftKey) previousResult();
-			else nextResult();
-		} else if (event.key === 'Escape') {
-			event.preventDefault();
-			closePanel();
-		}
 	}
 
 	onMount(() => {
@@ -698,82 +627,8 @@
 						onkeydown={onPanelKey(saveAltText)}
 					/>
 					<button type="button" class="panel-button" onclick={saveAltText}>Save</button>
-				{:else if panel === 'find'}
-					{@const results = current.editor.storage.searchAndReplace.results}
-					{@const resultIndex = current.editor.storage.searchAndReplace.resultIndex}
-					<div class="flex w-full flex-wrap items-center gap-2">
-						<input
-							{@attach focusOnMount}
-							bind:value={searchTerm}
-							class="input-compact min-w-0 flex-1"
-							aria-label="Find"
-							placeholder="Find"
-							oninput={search}
-							onkeydown={findKey}
-						/>
-						<span class="min-w-16 text-base text-form-hint" aria-live="polite">
-							{searchTerm ? `${results.length ? resultIndex + 1 : 0} of ${results.length}` : ''}
-						</span>
-						<button
-							type="button"
-							class="tool"
-							title="Previous match"
-							aria-label="Previous match"
-							disabled={results.length === 0}
-							onclick={previousResult}
-						>
-							<Fa icon={faChevronUp} />
-						</button>
-						<button
-							type="button"
-							class="tool"
-							title="Next match"
-							aria-label="Next match"
-							disabled={results.length === 0}
-							onclick={nextResult}
-						>
-							<Fa icon={faChevronDown} />
-						</button>
-						<label class="flex items-center gap-1.5 text-base text-field-label">
-							<input
-								type="checkbox"
-								bind:checked={caseSensitive}
-								class="rounded border-field-border"
-								onchange={search}
-							/>
-							Match case
-						</label>
-						<button type="button" class="panel-button" onclick={closePanel}>Close</button>
-					</div>
-					<div class="flex w-full flex-wrap items-center gap-2">
-						<input
-							bind:value={replaceTerm}
-							class="input-compact min-w-0 flex-1"
-							aria-label="Replace with"
-							placeholder="Replace with"
-							onkeydown={onPanelKey(replaceOne)}
-						/>
-						<button
-							type="button"
-							class="panel-button"
-							disabled={results.length === 0}
-							onclick={replaceOne}
-						>
-							Replace
-						</button>
-						<button
-							type="button"
-							class="panel-button"
-							disabled={results.length === 0}
-							onclick={replaceAll}
-						>
-							Replace all
-						</button>
-					</div>
 				{/if}
-				{#if panel !== 'find'}
-					<button type="button" class="panel-button" onclick={closePanel}>Cancel</button>
-				{/if}
+				<button type="button" class="panel-button" onclick={closePanel}>Cancel</button>
 				{#if panelError}
 					<p class="w-full text-base text-error">{panelError}</p>
 				{/if}
@@ -1015,14 +870,5 @@
 
 	.editor :global(.tiptap.resize-cursor) {
 		cursor: col-resize;
-	}
-
-	.editor :global(.tiptap .search-result) {
-		background: color-mix(in srgb, #fdfd77 70%, transparent);
-		color: #111827;
-	}
-
-	.editor :global(.tiptap .search-result-current) {
-		background: #f59e0b;
 	}
 </style>

@@ -32,9 +32,10 @@
 		{#each tabs as tab (tab.id)}
 			<button
 				type="button"
+				aria-pressed={activeTab === tab.id}
 				onclick={() => (activeTab = tab.id)}
 				class="rounded-md py-1.5 text-base transition-colors {activeTab === tab.id
-					? 'bg-card font-semibold text-heading shadow-sm'
+					? 'bg-card font-semibold text-card-heading shadow-sm'
 					: 'font-medium text-muted hover:text-heading'}"
 			>
 				{tab.label}
@@ -42,7 +43,7 @@
 		{/each}
 	</div>
 
-	<div class="card mt-6 p-6">
+	<div class="mt-6 rounded-xl border border-form-border bg-page p-6 shadow-sm">
 		{#if activeTab === 'email'}
 			<h2 class="text-base font-semibold text-heading">Email a Reset Link</h2>
 			<p class="mt-1 text-base text-muted">
@@ -51,7 +52,10 @@
 			</p>
 
 			{#if form?.emailSent}
-				<div class="mt-4 rounded-lg border border-card-border bg-page p-4 text-base text-success">
+				<div
+					role="status"
+					class="mt-4 rounded-lg border border-form-border bg-page p-4 text-base text-success"
+				>
 					If the username or email address matches our records, a password reset link has been
 					dispatched. Please check your inbox (and server logs).
 				</div>
@@ -85,7 +89,7 @@
 			</p>
 
 			{#if form?.passwordReset && form.newRecoveryKey}
-				<p class="mt-4 text-base text-success">
+				<p role="status" class="mt-4 text-base text-success">
 					Your password was updated. The recovery code you used no longer works.
 				</p>
 

@@ -48,6 +48,7 @@
 				id="slug"
 				name="slug"
 				placeholder="Leave empty to generate from the title"
+				aria-describedby="slug-hint"
 			/>
 		</FormRow>
 	{/if}

@@ -5,8 +5,8 @@ import { faLinkedin, faGithub, faTwitch, faYoutube } from '@fortawesome/free-bra
 const contactIcons: Record<string, { icon: IconDefinition; color: string }> = {
 	resume: { icon: faFileLines, color: '#475569' },
 	email: { icon: faEnvelope, color: '#dc2626' },
-	phone: { icon: faPhone, color: '#16a34a' },
-	link: { icon: faLink, color: '#0d9488' },
+	phone: { icon: faPhone, color: '#15803d' },
+	link: { icon: faLink, color: '#0f766e' },
 	linkedin: { icon: faLinkedin, color: '#0a66c2' },
 	github: { icon: faGithub, color: '#24292f' },
 	twitch: { icon: faTwitch, color: '#9146ff' },

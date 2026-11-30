@@ -7,6 +7,7 @@
 
 <span
 	title={href}
+	aria-hidden="true"
 	class={['absolute text-card-action transition-colors group-hover:text-card-heading', className]}
 >
 	<Fa icon={faArrowUpRightFromSquare} class="h-4 w-4" />

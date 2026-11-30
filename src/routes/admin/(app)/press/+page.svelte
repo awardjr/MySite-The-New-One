@@ -28,23 +28,32 @@
 		<div class="space-y-2 rounded-lg border border-form-border p-3">
 			<input
 				bind:value={item.outlet}
+				aria-label="Outlet or venue"
 				placeholder="Outlet / Venue (e.g. The New York Times)"
 				class="input-compact w-full"
 			/>
-			<input bind:value={item.title} placeholder="Piece title" class="input-compact w-full" />
+			<input
+				bind:value={item.title}
+				aria-label="Piece title"
+				placeholder="Piece title"
+				class="input-compact w-full"
+			/>
 			<textarea
 				bind:value={item.summary}
+				aria-label="Description"
 				placeholder="Description"
 				rows="3"
 				class="input-compact w-full"></textarea>
 			<input
 				bind:value={item.href}
+				aria-label="URL"
 				placeholder="URL (e.g. https://...)"
 				class="input-compact w-full"
 			/>
 			<input
 				type="date"
 				bind:value={item.date}
+				aria-label="Date"
 				placeholder="Date (optional)"
 				class="input-compact w-full"
 			/>

@@ -17,9 +17,10 @@
 </script>
 
 {#if error}
-	<p class={[size, 'text-error', className]}>{error}</p>
+	<p role="alert" class={[size, 'text-error', className]}>{error}</p>
 {:else if saved}
 	<p
+		role="status"
 		in:fade={{ duration: 200 }}
 		out:fade={{ duration: 200 }}
 		class={[size, 'text-success', className]}

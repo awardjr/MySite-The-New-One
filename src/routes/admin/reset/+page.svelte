@@ -21,7 +21,7 @@
 	<p class="mt-1 text-base text-muted">Choose a new password for your admin account</p>
 
 	{#if !data.valid}
-		<div class="card mt-6 p-6">
+		<div class="mt-6 rounded-xl border border-form-border bg-page p-6 shadow-sm">
 			<p class="text-base text-error">This password reset link is invalid or has expired.</p>
 			<a
 				href={resolve('admin/forgot-password')}

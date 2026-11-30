@@ -37,10 +37,16 @@
 >
 	{#snippet row(machine: PinballMachine, controls: Snippet)}
 		<div class="space-y-2 rounded-lg border border-form-border p-3">
-			<input bind:value={machine.name} placeholder="Machine name" class="input-compact w-full" />
+			<input
+				bind:value={machine.name}
+				aria-label="Machine name"
+				placeholder="Machine name"
+				class="input-compact w-full"
+			/>
 			<ImageUploadField label={null} placeholder="Image URL / path" bind:value={machine.image} />
 			<input
 				bind:value={machine.highScore}
+				aria-label="High score"
 				placeholder="High score (e.g. 000,000,000)"
 				class="input-compact w-full"
 			/>
@@ -51,15 +57,22 @@
 					<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
 						<input
 							bind:value={modeScore.mode}
+							aria-label="Mode"
 							placeholder="Mode (e.g. Mode A)"
 							class="input-compact"
 						/>
 						<input
 							bind:value={modeScore.score}
+							aria-label="Score"
 							placeholder="Score (e.g. 000,000)"
 							class="input-compact"
 						/>
-						<button type="button" onclick={() => removeModeScore(machine, j)} class="btn-remove">
+						<button
+							type="button"
+							aria-label={`Remove mode score "${modeScore.mode || 'this mode score'}"`}
+							onclick={() => removeModeScore(machine, j)}
+							class="btn-remove"
+						>
 							Remove
 						</button>
 					</div>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PageHeading from '#lib/components/PageHeading.svelte';
 	import PageMeta from '#lib/components/PageMeta.svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly } from 'svelte/transition';
 	import Fa from 'svelte-fa';
 	import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
@@ -17,7 +18,7 @@
 <PageMeta title="Contact" description={siteName ? `Contact ${siteName}` : undefined} />
 
 <section class="py-6 sm:py-10">
-	<PageHeading {headline} {subtitle} />
+	<PageHeading headline={headline || 'Contact'} {subtitle} />
 
 	<div class="mt-8 flex w-full flex-col gap-3 lg:flex-row lg:items-start">
 		<div
@@ -27,20 +28,33 @@
 		>
 			{#each links as link, i (i)}
 				{@const { icon, color } = getIcon(link.icon)}
+				{@const external = link.href.startsWith('http')}
 				<a
 					href={link.href}
-					target={link.href.startsWith('http') ? '_blank' : undefined}
-					rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+					target={external ? '_blank' : undefined}
+					rel={external ? 'noopener noreferrer' : undefined}
 					style:--link-color={color}
 					onmouseenter={() => (hoveredIndex = i)}
-					class="group card card-interactive flex items-center gap-3 px-4 py-3 text-card-label hover:border-transparent hover:bg-(--link-color) hover:text-white"
+					onfocus={() => (hoveredIndex = i)}
+					onblur={() => (hoveredIndex = null)}
+					class="group card card-interactive relative flex items-center gap-3 px-4 py-3 text-card-label hover:border-transparent hover:bg-(--link-color) hover:text-white"
 				>
 					<span
 						class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--link-color) text-white ring-1 ring-white/15 transition-colors duration-200 ring-inset group-hover:bg-white/20"
 					>
 						<Fa {icon} class="h-4 w-4" />
 					</span>
-					<span class="min-w-0 font-medium">{link.label}</span>
+					<span class="min-w-0">
+						<span class="block font-medium">{link.label}</span>
+						{#if link.description}
+							<span class="block text-base text-card-copy group-hover:text-white lg:sr-only">
+								{link.description}
+							</span>
+						{/if}
+						{#if external}
+							<span class="sr-only">(opens in a new tab)</span>
+						{/if}
+					</span>
 					<span
 						class="ml-auto opacity-40 transition duration-200 group-hover:opacity-100 motion-safe:group-hover:translate-x-0.5"
 					>
@@ -50,10 +64,10 @@
 			{/each}
 		</div>
 
-		<div class="hidden lg:block lg:w-2/5 lg:pl-8">
+		<div aria-hidden="true" class="hidden lg:block lg:w-2/5 lg:pl-8">
 			{#if hovered?.description}
 				<div
-					transition:fly={{ duration: 200, x: -40, y: 0 }}
+					transition:fly={{ duration: prefersReducedMotion.current ? 0 : 200, x: -40, y: 0 }}
 					style:--link-color={getIcon(hovered.icon).color}
 					class="sticky top-24 rounded-xl bg-(--link-color) p-6 text-white shadow-md transition-colors duration-200"
 				>

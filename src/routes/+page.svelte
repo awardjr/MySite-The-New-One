@@ -17,10 +17,12 @@
 		class="flex flex-col-reverse items-center gap-8 md:flex-row md:items-start md:justify-between md:gap-12"
 	>
 		<div class="flex-1 space-y-4 text-center md:text-left">
-			<h1 class="text-3xl font-bold tracking-tight text-heading sm:text-4xl lg:text-5xl">
-				{headline}
-				{name}
-			</h1>
+			{#if headline || name}
+				<h1 class="text-3xl font-bold tracking-tight text-heading sm:text-4xl lg:text-5xl">
+					{headline}
+					{name}
+				</h1>
+			{/if}
 
 			{#if tagline}
 				<p class="text-lg font-medium text-copy sm:text-2xl">
@@ -65,11 +67,7 @@
 )}
 	<a {href} class="group card card-interactive flex flex-col overflow-hidden">
 		{#if image}
-			<CardImage
-				src={image}
-				alt={title}
-				sizes="(min-width: 1024px) 478px, (min-width: 640px) 50vw, 100vw"
-			/>
+			<CardImage src={image} sizes="(min-width: 1024px) 478px, (min-width: 640px) 50vw, 100vw" />
 		{/if}
 		<div class="p-5">
 			{#if meta}

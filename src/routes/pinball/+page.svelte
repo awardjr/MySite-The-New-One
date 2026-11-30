@@ -12,7 +12,7 @@
 <PageMeta title="Pinball" description="Pinball high scores" />
 
 <section class="py-6 sm:py-10">
-	<PageHeading {headline} {subtitle} />
+	<PageHeading headline={headline || 'Pinball'} {subtitle} />
 
 	<div class="mt-8 flex flex-wrap items-start gap-6 lg:grid lg:grid-cols-3">
 		{#each machines as machine, i (i)}
@@ -40,7 +40,7 @@
 								<div
 									class="flex items-center justify-between gap-3 rounded-lg bg-badge px-3 py-2 text-base text-score-caption"
 								>
-									<span class="text-muted">{modeScore.mode}</span>
+									<span class="text-badge-text">{modeScore.mode}</span>
 									<span class="font-semibold text-score-value lining-nums tabular-nums">
 										{modeScore.score}
 									</span>

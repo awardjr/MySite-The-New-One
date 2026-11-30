@@ -15,6 +15,6 @@
 	{/if}
 	{@render children()}
 	{#if hint}
-		<p class="text-base text-form-hint">{hint}</p>
+		<p id={id && `${id}-hint`} class="text-base text-form-hint">{hint}</p>
 	{/if}
 </div>

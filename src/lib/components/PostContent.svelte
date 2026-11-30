@@ -13,6 +13,10 @@
 </div>
 
 <style>
+	.post-content {
+		overflow-wrap: anywhere;
+	}
+
 	.post-content :global(p) {
 		margin: 0.75rem 0;
 	}

@@ -59,13 +59,13 @@
 					rel="noopener noreferrer"
 					class="btn-secondary px-3 py-1.5"
 				>
-					Preview
+					Preview<span class="sr-only"> {post.title} (opens in a new tab)</span>
 				</a>
 				<a
 					href={resolve('/admin/(app)/blog/[slug]', { slug: post.slug })}
 					class="btn-secondary px-3 py-1.5"
 				>
-					Edit
+					Edit<span class="sr-only"> {post.title}</span>
 				</a>
 				<form
 					method="POST"

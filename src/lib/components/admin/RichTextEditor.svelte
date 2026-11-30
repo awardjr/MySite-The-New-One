@@ -67,6 +67,7 @@
 	let host: HTMLDivElement | undefined = $state();
 	let fileInput: HTMLInputElement | undefined = $state();
 	let current: { editor: Editor } | undefined = $state.raw();
+	let textStyle = $derived(current ? blockType(current.editor) : 'paragraph');
 	let words = $state(0);
 	let characters = $state(0);
 	let uploading = $state(0);
@@ -480,7 +481,7 @@
 						<select
 							class="tool-select"
 							aria-label="Text style"
-							value={blockType(current.editor)}
+							bind:value={textStyle}
 							onchange={(event) =>
 								current && setBlockType(current.editor, event.currentTarget.value)}
 						>
@@ -630,7 +631,7 @@
 				{/if}
 				<button type="button" class="panel-button" onclick={closePanel}>Cancel</button>
 				{#if panelError}
-					<p class="w-full text-base text-error">{panelError}</p>
+					<p role="alert" class="w-full text-base text-error">{panelError}</p>
 				{/if}
 			</div>
 		{/if}
@@ -645,9 +646,9 @@
 			class="flex flex-wrap justify-end gap-4 border-t border-field-border px-3 py-1.5 text-base text-form-hint"
 		>
 			{#if uploadError}
-				<span class="mr-auto text-error">{uploadError}</span>
+				<span role="alert" class="mr-auto text-error">{uploadError}</span>
 			{:else if uploading}
-				<span class="mr-auto">Uploading…</span>
+				<span role="status" class="mr-auto">Uploading…</span>
 			{/if}
 			<span>Words: {words}</span>
 			<span>Characters: {characters}</span>

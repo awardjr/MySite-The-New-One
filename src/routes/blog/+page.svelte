@@ -16,14 +16,14 @@
 
 <section class="py-6 sm:py-10">
 	<div class="flex items-start justify-between gap-4">
-		<PageHeading {headline} {subtitle} />
+		<PageHeading headline={headline || 'Posts'} {subtitle} />
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 		<a
 			href="/blog/rss.xml"
 			data-sveltekit-reload
 			title="RSS feed"
 			aria-label="RSS feed"
-			class="mt-2 text-muted transition-colors hover:text-heading"
+			class="-mr-2 mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center text-muted transition-colors hover:text-heading"
 		>
 			<Fa icon={faRss} class="h-5 w-5" />
 		</a>
@@ -36,7 +36,7 @@
 				class="group card card-interactive block overflow-hidden"
 			>
 				{#if post.image}
-					<CardImage src={post.image} alt={post.title} class="sm:h-64" />
+					<CardImage src={post.image} class="sm:h-64" />
 				{/if}
 
 				<div class="p-5 sm:p-6">

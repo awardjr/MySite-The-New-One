@@ -24,7 +24,7 @@
 			onclick={copyCodes}
 			class="text-base font-semibold text-card-action hover:text-card-heading transition-colors"
 		>
-			{copied ? 'Copied!' : 'Copy codes'}
+			<span aria-live="polite">{copied ? 'Copied!' : 'Copy codes'}</span>
 		</button>
 	</div>
 	<ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-lg font-bold text-card-heading">

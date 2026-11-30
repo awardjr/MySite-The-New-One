@@ -54,3 +54,49 @@ it('applies a pending upload to the original work after unsaved rows move', asyn
 		await unmount(page);
 	}
 });
+
+it('keeps focus in the list after removing a row', async () => {
+	vi.spyOn(window, 'confirm').mockReturnValue(true);
+	const target = document.body;
+	const page = mount(Works, {
+		target,
+		props: {
+			data: {
+				origin: 'https://example.com',
+				siteName: '',
+				shareImage: '',
+				sections: { blog: true, press: true, works: true, pinball: true, contact: true },
+				headline: '',
+				subtitle: '',
+				items: ['A', 'B'].map((title) => ({
+					id: title,
+					title,
+					description: '',
+					image: '',
+					link: '',
+					platforms: []
+				}))
+			},
+			params: {},
+			form: null
+		}
+	});
+	flushSync();
+	const removeButtons = () => [...target.querySelectorAll<HTMLButtonElement>('[data-remove]')];
+	try {
+		expect(removeButtons().map((button) => button.getAttribute('aria-label'))).toEqual([
+			'Remove "A"',
+			'Remove "B"'
+		]);
+		removeButtons()[0].focus();
+		removeButtons()[0].click();
+		await vi.waitFor(() =>
+			expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove "B"')
+		);
+		removeButtons()[0].click();
+		await vi.waitFor(() => expect(document.activeElement).toBe(target.querySelector('.btn-add')));
+	} finally {
+		await unmount(page);
+		vi.restoreAllMocks();
+	}
+});

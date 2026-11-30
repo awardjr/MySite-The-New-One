@@ -21,8 +21,14 @@
 	<label for={id} class={['text-base font-medium', large ? 'text-field-label' : 'text-copy']}>
 		{label}
 	</label>
-	<input {id} name={id} {...attributes} class={[large ? 'input-lg' : 'input-auth', className]} />
+	<input
+		{id}
+		name={id}
+		aria-describedby={children ? `${id}-hint` : undefined}
+		{...attributes}
+		class={[large ? 'input-lg' : 'input-auth', className]}
+	/>
 	{#if children}
-		<p class="text-base text-muted">{@render children()}</p>
+		<p id="{id}-hint" class="text-base text-muted">{@render children()}</p>
 	{/if}
 </div>

@@ -51,6 +51,7 @@
 			bind:value={headline}
 			oninput={handleInput}
 			placeholder={headlinePlaceholder}
+			aria-describedby={hint ? 'headline-hint' : undefined}
 			class="input"
 		/>
 	</FormRow>

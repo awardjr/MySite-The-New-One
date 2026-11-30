@@ -16,7 +16,7 @@
 <PageMeta title="Works" />
 
 <section class="py-6 sm:py-10">
-	<PageHeading {headline} {subtitle} />
+	<PageHeading headline={headline || 'Works'} {subtitle} />
 
 	<div class="mt-8 space-y-6">
 		{#each items as work (work.id)}
@@ -58,6 +58,7 @@
 								{@const platform = getPlatform(platformKey)}
 								{#if platform}
 									<span
+										role="img"
 										title={platform.label}
 										aria-label={platform.label}
 										class="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-lg bg-badge text-badge-text"

@@ -28,7 +28,7 @@
 
 <button
 	aria-label={themes[theme].label}
-	class="inline-flex h-9 items-center text-heading"
+	class="-mr-2.5 inline-flex h-9 w-9 items-center justify-center text-heading"
 	onclick={toggleTheme}
 	type="button"
 >

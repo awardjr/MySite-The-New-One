@@ -33,13 +33,17 @@
 		{#each posts as post (post.slug)}
 			<a
 				href={resolve('/blog/[slug]', { slug: post.slug })}
-				class="group card card-interactive block overflow-hidden"
+				class="group card card-interactive flex flex-col overflow-hidden sm:flex-row"
 			>
 				{#if post.image}
-					<CardImage src={post.image} class="sm:h-64" />
+					<CardImage
+						src={post.image}
+						sizes="(min-width: 768px) 320px, (min-width: 640px) 256px, 100vw"
+						class="sm:m-5 sm:mr-0 sm:w-64 sm:shrink-0 sm:self-start sm:rounded-md sm:border md:w-80"
+					/>
 				{/if}
 
-				<div class="p-5 sm:p-6">
+				<div class="min-w-0 flex-1 p-5">
 					<p class="card-header">
 						{post.date}
 					</p>

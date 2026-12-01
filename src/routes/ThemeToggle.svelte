@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { on } from 'svelte/events';
 	import Fa from 'svelte-fa';
 	import { faHotdog, faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
 
@@ -9,26 +10,42 @@
 		hotdog: { next: 'light', label: 'Switch to light mode', icon: faHotdog }
 	} as const;
 
-	let theme: keyof typeof themes = $state('light');
+	type Theme = keyof typeof themes;
+
+	let theme: Theme = $state('light');
 
 	onMount(() => {
-		const classes = document.documentElement.classList;
-		theme = classes.contains('hotdog') ? 'hotdog' : classes.contains('dark') ? 'dark' : 'light';
+		const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+		function readTheme() {
+			theme = pickedTheme() ?? (systemDark.matches ? 'dark' : 'light');
+		}
+
+		readTheme();
+		return on(systemDark, 'change', readTheme);
 	});
 
+	function pickedTheme(): Theme | undefined {
+		const { classList } = document.documentElement;
+		return (['light', 'dark', 'hotdog'] as const).find((name) => classList.contains(name));
+	}
+
 	function toggleTheme() {
+		const { classList } = document.documentElement;
+		classList.remove(theme);
 		theme = themes[theme].next;
-		document.documentElement.classList.remove('dark', 'hotdog');
-		if (theme !== 'light') {
-			document.documentElement.classList.add(theme);
+		classList.add(theme);
+		try {
+			localStorage.setItem('theme', theme);
+		} catch {
+			return;
 		}
-		localStorage.setItem('theme', theme);
 	}
 </script>
 
 <button
 	aria-label={themes[theme].label}
-	class="-mr-2.5 inline-flex h-9 w-9 items-center justify-center text-heading"
+	class="js-only -mr-3.5 inline-flex h-11 w-11 items-center justify-center text-heading md:-mr-2.5 md:h-9 md:w-9"
 	onclick={toggleTheme}
 	type="button"
 >

@@ -7,15 +7,38 @@
 
 @custom-variant hover (&:hover, &:active);
 
+@custom-variant dark-theme {
+	&.dark {
+		@slot;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		&:not(.light, .hotdog) {
+			@slot;
+		}
+	}
+}
+
 :root {
 	--font-sans: 'Raleway Variable', sans-serif;
 	color-scheme: light;
 	scrollbar-color: var(--theme-menu-border) transparent;
-}
 
-:root.dark,
-:root.hotdog {
-	color-scheme: dark;
+	@variant dark-theme {
+		color-scheme: dark;
+
+		.shadow-sm {
+			box-shadow: var(--theme-card-shadow);
+		}
+	}
+
+	&.hotdog {
+		color-scheme: dark;
+
+		.shadow-sm {
+			box-shadow: var(--theme-card-shadow);
+		}
+	}
 }
 
 :root:has(dialog[open]) {
@@ -125,9 +148,4 @@
 
 @utility btn-add {
 	@apply rounded-lg border border-dashed border-field-border px-4 py-2 text-base text-form-muted transition-colors hover:bg-secondary-hover;
-}
-
-:root.dark .shadow-sm,
-:root.hotdog .shadow-sm {
-	box-shadow: var(--theme-card-shadow);
 }

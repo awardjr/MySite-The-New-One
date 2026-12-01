@@ -30,7 +30,9 @@
 			href={item.href}
 			aria-current={isActive ? 'page' : undefined}
 			onclick={mobile ? closeMobileMenu : undefined}
-			class="rounded-lg {mobile ? 'px-3 py-2' : 'px-2.5 py-1.5'} text-base transition-colors {mobile
+			class="rounded-lg {mobile
+				? 'px-3 py-2.5'
+				: 'px-2.5 py-1.5'} text-base transition-colors {mobile
 				? ''
 				: 'whitespace-nowrap xl:text-lg'} {isActive
 				? 'bg-nav-active font-semibold text-heading'
@@ -41,10 +43,42 @@
 	{/each}
 {/snippet}
 
+{#snippet mobileMenu()}
+	<div class="flex flex-col gap-2">
+		<a
+			href={resolve('/')}
+			onclick={closeMobileMenu}
+			class="inline-flex items-center gap-1.5 rounded-lg border border-menu-border px-3 py-2.5 text-base font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+			><span aria-hidden="true">←</span> Back to site</a
+		>
+
+		{#if !isAuthPage}
+			{@render adminLinks(true)}
+			<form
+				method="POST"
+				action={resolve('admin/logout')}
+				class="pt-2 border-t border-chrome-border"
+			>
+				<button
+					type="submit"
+					class="w-full rounded-lg border border-menu-border px-3 py-2.5 text-left text-base text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
+				>
+					Log out
+				</button>
+			</form>
+		{/if}
+	</div>
+{/snippet}
+
 <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
 	{#if !isAuthPage}
 		<div class="flex lg:hidden">
-			<MenuButton label="Toggle admin navigation menu" bind:open={menuOpen} />
+			<MenuButton
+				label="Toggle admin navigation menu"
+				navLabel="Admin"
+				menu={mobileMenu}
+				bind:open={menuOpen}
+			/>
 		</div>
 	{/if}
 
@@ -85,29 +119,6 @@
 		transition:slide|global={{ duration: 69 }}
 		class="border-t border-chrome-border px-4 py-3 lg:hidden"
 	>
-		<div class="flex flex-col gap-2">
-			<a
-				href={resolve('/')}
-				onclick={closeMobileMenu}
-				class="inline-flex items-center gap-1.5 rounded-lg border border-menu-border px-3 py-2 text-base font-medium text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
-				><span aria-hidden="true">←</span> Back to site</a
-			>
-
-			{#if !isAuthPage}
-				{@render adminLinks(true)}
-				<form
-					method="POST"
-					action={resolve('admin/logout')}
-					class="pt-2 border-t border-chrome-border"
-				>
-					<button
-						type="submit"
-						class="w-full rounded-lg border border-menu-border px-3 py-2 text-left text-base text-nav-text transition-colors hover:bg-nav-surface-hover hover:text-heading"
-					>
-						Log out
-					</button>
-				</form>
-			{/if}
-		</div>
+		{@render mobileMenu()}
 	</nav>
 {/if}

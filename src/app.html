@@ -7,20 +7,24 @@
 		<script nonce="%sveltekit.nonce%">
 			try {
 				const saved = localStorage.getItem('theme');
-				const theme = ['light', 'dark', 'hotdog'].includes(saved)
-					? saved
-					: matchMedia('(prefers-color-scheme: dark)').matches
-						? 'dark'
-						: 'light';
-				if (theme !== 'light') document.documentElement.classList.add(theme);
+				if (['light', 'dark', 'hotdog'].includes(saved)) {
+					document.documentElement.classList.add(saved);
+				}
 			} catch {}
 		</script>
+		<noscript>
+			<style>
+				.js-only {
+					display: none;
+				}
+			</style>
+		</noscript>
 		%sveltekit.head%
 	</head>
 	<body
 		data-sveltekit-preload-data="hover"
 		data-sveltekit-preload-code="viewport"
-		class="bg-page text-body antialiased"
+		class="bg-page text-body lining-nums antialiased"
 	>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>

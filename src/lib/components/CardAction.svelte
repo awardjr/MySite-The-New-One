@@ -8,7 +8,7 @@
 
 <span
 	class={[
-		'inline-flex items-center gap-1.5 text-base font-semibold text-card-action transition-colors group-hover:text-card-heading',
+		'inline-flex items-center gap-1.5 text-base font-semibold text-card-accent transition-colors group-hover:text-card-heading',
 		className
 	]}
 >

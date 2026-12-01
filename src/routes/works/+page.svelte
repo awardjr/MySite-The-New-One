@@ -35,14 +35,12 @@
 						aria-label={`${work.title} (opens in a new tab)`}
 						class="absolute inset-0 z-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
 					>
-						<ExternalLinkIcon href={work.link} class="top-4 right-4" />
+						<ExternalLinkIcon href={work.link} class="top-4 right-4 max-sm:hidden" />
 					</a>
 				{/if}
 
-				<div
-					class="relative z-10 flex shrink-0 justify-center max-sm:w-full max-sm:pr-5 sm:justify-start"
-				>
-					<Thumbnail src={work.image} alt={work.title} class="max-sm:w-full" />
+				<div class="relative z-10 flex shrink-0 max-sm:w-full">
+					<Thumbnail src={work.image} alt={work.title} wide />
 				</div>
 
 				<div class="pointer-events-none relative z-10 flex-1 space-y-3">

@@ -5,7 +5,7 @@
 	import SiteNav from './SiteNav.svelte';
 	import type { LayoutData } from './$types';
 
-	let { sections }: { sections: LayoutData['sections'] } = $props();
+	let { sections, siteName }: { sections: LayoutData['sections']; siteName: string } = $props();
 
 	let menuOpen = $state(false);
 
@@ -20,6 +20,6 @@
 	{#if inAdminArea}
 		<AdminNav bind:menuOpen />
 	{:else}
-		<SiteNav {sections} bind:menuOpen />
+		<SiteNav {sections} {siteName} bind:menuOpen />
 	{/if}
 </header>

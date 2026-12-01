@@ -3,8 +3,8 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { adminSections, signInRoutes } from '#lib/adminSections.js';
-	import MenuButton from './MenuButton.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
+	import MenuButton from '#lib/components/MenuButton.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 
 	let { menuOpen = $bindable() }: { menuOpen: boolean } = $props();
 

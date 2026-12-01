@@ -2,8 +2,8 @@
 	import { slide } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import MenuButton from './MenuButton.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
+	import MenuButton from '#lib/components/MenuButton.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import type { LayoutData } from './$types';
 
 	type Sections = LayoutData['sections'];

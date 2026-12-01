@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import {
 	isAdminConfigured,
 	LOCKED_MESSAGE,
-	requestEmailPasswordReset,
+	requestPasswordReset,
 	resetAttempts,
 	resetPasswordWithRecoveryKey,
 	validateNewPassword
@@ -20,21 +20,21 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	requestEmailLink: async ({ request, getClientAddress }) => {
+	requestLink: async ({ request, getClientAddress }) => {
 		const formData = await request.formData();
 		const identifier = text(formData.get('identifier'));
 
 		if (!identifier) {
-			return fail(400, { emailError: 'Please enter your username or email address.' });
+			return fail(400, { linkError: 'Please enter your username or email address.' });
 		}
 		if (!(await resetAttempts.take(getClientAddress()))) {
-			return fail(429, { emailError: LOCKED_MESSAGE });
+			return fail(429, { linkError: LOCKED_MESSAGE });
 		}
 
-		requestEmailPasswordReset(identifier).catch((error) => {
-			console.error('[PASSWORD RESET] Failed to send reset email:', error);
+		requestPasswordReset(identifier).catch((error) => {
+			console.error('[PASSWORD RESET] Failed to create reset link:', error);
 		});
-		return { emailSent: true };
+		return { linkCreated: true };
 	},
 
 	resetWithRecoveryKey: async ({ request, getClientAddress }) => {

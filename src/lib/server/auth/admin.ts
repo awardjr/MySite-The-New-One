@@ -134,7 +134,7 @@ async function deleteResetTokens(): Promise<void> {
 	});
 }
 
-export async function requestEmailPasswordReset(identifier: string): Promise<void> {
+export async function requestPasswordReset(identifier: string): Promise<void> {
 	const admin = await getAdmin();
 	const id = identifier.trim().toLowerCase();
 	if (!admin || (id !== admin.email.toLowerCase() && id !== admin.username.toLowerCase())) return;

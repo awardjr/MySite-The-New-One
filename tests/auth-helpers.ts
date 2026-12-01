@@ -1,4 +1,5 @@
 import { TOTP, URI } from 'otpauth';
+import { vi } from 'vitest';
 import {
 	auth,
 	createAdmin,
@@ -60,6 +61,14 @@ export async function passwordMatches(password: string): Promise<boolean> {
 export function authHeaders(cookies: Cookies): Headers {
 	setActiveEvent({ cookies, url: new URL('https://example.test/') });
 	return new Headers({ cookie: cookieHeader(cookies) });
+}
+
+export function captureResetLinks(): string[] {
+	const links: string[] = [];
+	vi.spyOn(console, 'info').mockImplementation((...args: unknown[]) => {
+		links.push(...(args.join(' ').match(/https?:\/\/\S+\/admin\/reset\?token=\w+/g) ?? []));
+	});
+	return links;
 }
 
 export function hasSession(cookies: Cookies): Promise<boolean> {

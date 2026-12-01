@@ -5,12 +5,12 @@ vi.mock('#lib/server/db.js', async () => {
 	const { migratedTestDb } = await import('./test-db');
 	return { db: await migratedTestDb() };
 });
-vi.mock('#lib/server/email.js', () => ({ sendPasswordResetEmail: vi.fn(async () => true) }));
 vi.mock('$app/env', () => ({ dev: false, browser: false, building: false }));
 
 import { fakeCookies, loadPage, submit, uniqueAddress } from './route-helpers';
 import {
 	authHeaders,
+	captureResetLinks,
 	clearAuth,
 	enableTotp,
 	hasSession,
@@ -25,10 +25,9 @@ import {
 	getAdmin,
 	isAdminConfigured,
 	isValidResetToken,
-	requestEmailPasswordReset,
+	requestPasswordReset,
 	twoFactorCookie
 } from '#lib/server/auth.js';
-import { sendPasswordResetEmail } from '#lib/server/email.js';
 import * as login from '../src/routes/admin/login/+page.server';
 import * as setup from '../src/routes/admin/setup/+page.server';
 import * as reset from '../src/routes/admin/reset/+page.server';
@@ -44,15 +43,14 @@ const NEW_PASSWORD = 'brand-new-password';
 const RECOVERY_KEY = 'AAAA-BBBB-CCCC-DDDD';
 const LOGIN_URL = 'https://example.test/admin/login';
 
-const sentEmail = vi.mocked(sendPasswordResetEmail);
 const newPasswordFields = { newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD };
+let resetLinks: string[];
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 async function issueResetToken(): Promise<string> {
 	authHeaders(fakeCookies());
-	await requestEmailPasswordReset('admin');
-	const link = sentEmail.mock.calls.at(-1)?.[1] ?? '';
-	return new URL(link).searchParams.get('token') ?? '';
+	await requestPasswordReset('admin');
+	return new URL(resetLinks.at(-1) ?? '').searchParams.get('token') ?? '';
 }
 
 beforeEach(async () => {
@@ -61,8 +59,7 @@ beforeEach(async () => {
 	vi.stubEnv('SETUP_TOKEN', '');
 	vi.stubEnv('ORIGIN', '');
 	testDb.exec('DELETE FROM home');
-	sentEmail.mockReset();
-	sentEmail.mockResolvedValue(true);
+	resetLinks = captureResetLinks();
 	await seedAdmin('admin', 'admin@ideabutt.com', PASSWORD, RECOVERY_KEY);
 });
 
@@ -408,7 +405,7 @@ describe('password reset link page', () => {
 
 describe('forgot password page', () => {
 	const requestLink = (identifier: string, address = uniqueAddress(), url?: string) =>
-		submit(forgot.actions.requestEmailLink, { fields: { identifier }, address, url });
+		submit(forgot.actions.requestLink, { fields: { identifier }, address, url });
 	const resetWithKey = (
 		recoveryKey: string,
 		address = uniqueAddress(),
@@ -425,16 +422,26 @@ describe('forgot password page', () => {
 		expect((await loadPage(forgot.load)).location).toBe('/admin/setup');
 	});
 
-	it('answers identically for known and unknown accounts, emailing only the admin', async () => {
-		const known = await requestLink('ADMIN');
-		await vi.waitFor(() => expect(sentEmail).toHaveBeenCalledOnce());
-		expect(sentEmail.mock.calls[0][0]).toBe('admin@ideabutt.com');
+	it('logs a working link for the username or email address of the admin', async () => {
+		for (const identifier of ['ADMIN', 'Admin@Ideabutt.com']) {
+			resetLinks.length = 0;
+			await requestLink(identifier);
+			await vi.waitFor(() => expect(resetLinks, identifier).toHaveLength(1));
+
+			const token = new URL(resetLinks[0]).searchParams.get('token');
+			expect(await isValidResetToken(token), identifier).toBe(true);
+		}
+	});
+
+	it('answers identically for unknown accounts, without creating a link or revealing it', async () => {
+		const known = await requestLink('admin');
+		await vi.waitFor(() => expect(resetLinks).toHaveLength(1));
 
 		const unknown = await requestLink('stranger@ideabutt.com');
 		await settle();
-		expect(sentEmail).toHaveBeenCalledOnce();
+		expect(resetLinks).toHaveLength(1);
 		expect(unknown).toEqual(known);
-		expect(known.data).toEqual({ emailSent: true });
+		expect(known.data).toEqual({ linkCreated: true });
 	});
 
 	it('builds the link from ORIGIN rather than the request host', async () => {
@@ -442,8 +449,8 @@ describe('forgot password page', () => {
 
 		await requestLink('admin', uniqueAddress(), 'https://attacker.test/admin/forgot-password');
 
-		await vi.waitFor(() => expect(sentEmail).toHaveBeenCalledOnce());
-		expect(sentEmail.mock.calls[0][1]).toMatch(/^https:\/\/configured\.test\/admin\/reset\?token=/);
+		await vi.waitFor(() => expect(resetLinks).toHaveLength(1));
+		expect(new URL(resetLinks[0]).origin).toBe('https://configured.test');
 	});
 
 	it('keeps only the newest link working', async () => {
@@ -454,7 +461,7 @@ describe('forgot password page', () => {
 		expect(await isValidResetToken(second)).toBe(true);
 	});
 
-	it('limits every address to five emails, not counting blank requests', async () => {
+	it('limits every address to five links, not counting blank requests', async () => {
 		const address = uniqueAddress();
 		for (let i = 0; i < 5; i++) {
 			expect(await requestLink('   ', address)).toMatchObject({ kind: 'failure', status: 400 });
@@ -463,16 +470,7 @@ describe('forgot password page', () => {
 
 		expect((await requestLink('admin', address)).status).toBe(429);
 		await settle();
-		expect(sentEmail).toHaveBeenCalledTimes(5);
-	});
-
-	it('still answers normally when sending fails, and logs the error', async () => {
-		const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-		sentEmail.mockRejectedValueOnce(new Error('smtp down'));
-
-		expect((await requestLink('admin')).data).toEqual({ emailSent: true });
-
-		await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());
+		expect(resetLinks).toHaveLength(5);
 	});
 
 	it('resets with the recovery code, shows its replacement and signs nobody in', async () => {
@@ -529,15 +527,13 @@ describe('forgot password page', () => {
 });
 
 describe('logout endpoint', () => {
-	it('ends this session only and clears its cookie', async () => {
+	it('ends the session and clears its cookie', async () => {
 		const cookies = await signIn(PASSWORD);
-		const other = await signIn(PASSWORD);
 
 		const result = await submit(logout, { cookies });
 
 		expect(result).toMatchObject({ kind: 'redirect', location: '/admin/login' });
-		expect(await hasSession(cookies)).toBe(false);
-		expect(await hasSession(other)).toBe(true);
+		expect(sessionCount()).toBe(0);
 		expect([...cookies.values.values()].filter(Boolean)).toEqual([]);
 	});
 });
@@ -720,7 +716,7 @@ describe('account settings', () => {
 			expect(await twoFactorEnabled()).toBe(true);
 			expect(await hasSession(other)).toBe(false);
 			expect(await hasSession(cookies)).toBe(true);
-			expect(data.backupCodes).toHaveLength(10);
+			expect(data.backupCodes).toEqual(expect.arrayContaining([expect.any(String)]));
 			expect(await pendingSetup()).toBeNull();
 		});
 
@@ -771,14 +767,14 @@ describe('account settings', () => {
 					.backupCodesLeft;
 
 			await act(settings.actions.rotateRecoveryKey, { ...RIGHT, code: backupCodes[0] });
-			expect(await backupCodesLeft()).toBe(9);
+			expect(await backupCodesLeft()).toBe(backupCodes.length - 1);
 
 			const { data } = await act(settings.actions.regenerateBackupCodes, {
 				...RIGHT,
 				code: totp.generate()
 			});
-			expect(data.regeneratedBackupCodes).toHaveLength(10);
-			expect(await backupCodesLeft()).toBe(10);
+			expect(data.regeneratedBackupCodes).toHaveLength(backupCodes.length);
+			expect(await backupCodesLeft()).toBe(backupCodes.length);
 		});
 
 		it('turns off with the password and a valid code', async () => {

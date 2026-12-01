@@ -30,8 +30,8 @@
 		</p>
 
 		<RecoveryKeyCard recoveryKey={form.recoveryKey} class="mt-6">
-			Save this recovery code in a secure password manager. If you ever lose access to your password
-			and email, this code is the only way to recover your admin account.
+			Save this recovery code in a secure password manager. If you forget your password, you can use
+			this code to set a new one.
 		</RecoveryKeyCard>
 
 		<a href={resolve('admin')} class="btn-primary mt-6 inline-block w-full text-center">

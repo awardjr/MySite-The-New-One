@@ -7,6 +7,7 @@ After=network-online.target
 ContainerName=mysite
 Image=ghcr.io/awardjr/mysite-the-new-one:latest
 Network=mysite.network
+PublishPort=127.0.0.1:3000:3000
 Volume=mysite-data.volume:/app/data
 Volume=mysite-uploads.volume:/app/uploads
 EnvironmentFile=%h/.config/mysite/mysite.env

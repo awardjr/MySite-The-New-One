@@ -70,9 +70,32 @@
 
 <svelte:window onresize={updateBars} />
 
+{#snippet mobileLinks()}
+	<div class="flex flex-col gap-2">
+		{#each navItems as item (item.href)}
+			{@const isActive = isActiveItem(item.href)}
+			<a
+				href={item.href}
+				aria-current={ariaCurrent(item.href)}
+				onclick={closeMobileMenu}
+				class="rounded px-2 py-2.5 text-base transition-colors {isActive
+					? 'bg-nav-active font-semibold text-heading'
+					: 'text-nav-text hover:bg-nav-surface-hover hover:text-nav-hover'}"
+			>
+				{item.label}
+			</a>
+		{/each}
+	</div>
+{/snippet}
+
 <div class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6 md:gap-8">
 	<div class="flex shrink-0 md:hidden">
-		<MenuButton label="Toggle navigation menu" bind:open={menuOpen} />
+		<MenuButton
+			label="Toggle navigation menu"
+			navLabel="Main"
+			menu={mobileLinks}
+			bind:open={menuOpen}
+		/>
 	</div>
 
 	{#if siteName}
@@ -139,20 +162,6 @@
 		transition:slide|global={{ duration: 150 }}
 		class="border-t border-chrome-border px-4 py-3 md:hidden"
 	>
-		<div class="flex flex-col gap-2">
-			{#each navItems as item (item.href)}
-				{@const isActive = isActiveItem(item.href)}
-				<a
-					href={item.href}
-					aria-current={ariaCurrent(item.href)}
-					onclick={closeMobileMenu}
-					class="rounded px-2 py-2.5 text-base transition-colors {isActive
-						? 'bg-nav-active font-semibold text-heading'
-						: 'text-nav-text hover:bg-nav-surface-hover hover:text-nav-hover'}"
-				>
-					{item.label}
-				</a>
-			{/each}
-		</div>
+		{@render mobileLinks()}
 	</nav>
 {/if}

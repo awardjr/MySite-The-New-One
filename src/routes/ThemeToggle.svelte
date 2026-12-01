@@ -1,7 +1,3 @@
-<script module lang="ts">
-	let picked = false;
-</script>
-
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { on } from 'svelte/events';
@@ -19,33 +15,26 @@
 	let theme: Theme = $state('light');
 
 	onMount(() => {
-		const classes = document.documentElement.classList;
-		theme = classes.contains('hotdog') ? 'hotdog' : classes.contains('dark') ? 'dark' : 'light';
+		const systemDark = matchMedia('(prefers-color-scheme: dark)');
 
-		return on(matchMedia('(prefers-color-scheme: dark)'), 'change', ({ matches }) => {
-			if (!picked && !savedTheme()) applyTheme(matches ? 'dark' : 'light');
-		});
+		function readTheme() {
+			theme = pickedTheme() ?? (systemDark.matches ? 'dark' : 'light');
+		}
+
+		readTheme();
+		return on(systemDark, 'change', readTheme);
 	});
 
-	function savedTheme() {
-		try {
-			return localStorage.getItem('theme');
-		} catch {
-			return null;
-		}
-	}
-
-	function applyTheme(next: Theme) {
-		theme = next;
-		document.documentElement.classList.remove('dark', 'hotdog');
-		if (theme !== 'light') {
-			document.documentElement.classList.add(theme);
-		}
+	function pickedTheme(): Theme | undefined {
+		const { classList } = document.documentElement;
+		return (['light', 'dark', 'hotdog'] as const).find((name) => classList.contains(name));
 	}
 
 	function toggleTheme() {
-		picked = true;
-		applyTheme(themes[theme].next);
+		const { classList } = document.documentElement;
+		classList.remove(theme);
+		theme = themes[theme].next;
+		classList.add(theme);
 		try {
 			localStorage.setItem('theme', theme);
 		} catch {
@@ -56,7 +45,7 @@
 
 <button
 	aria-label={themes[theme].label}
-	class="-mr-3.5 inline-flex h-11 w-11 items-center justify-center text-heading md:-mr-2.5 md:h-9 md:w-9"
+	class="js-only -mr-3.5 inline-flex h-11 w-11 items-center justify-center text-heading md:-mr-2.5 md:h-9 md:w-9"
 	onclick={toggleTheme}
 	type="button"
 >

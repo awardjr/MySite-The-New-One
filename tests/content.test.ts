@@ -37,7 +37,7 @@ const work = (title: string, id = '') => ({
 });
 const fields = (title: string) => ({
 	title,
-	date: '2024-01-01',
+	date: '2026-01-01',
 	image: '',
 	preview: '',
 	content: `<p>${title}</p>`,

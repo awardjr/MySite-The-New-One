@@ -11,13 +11,13 @@
 
 	let { form }: PageProps = $props();
 
-	const emailForm = pendingForm();
+	const linkForm = pendingForm();
 	const codeForm = pendingForm();
 	const tabs = [
-		{ id: 'email', label: 'Email Reset Link' },
+		{ id: 'link', label: 'Reset Link' },
 		{ id: 'code', label: 'Emergency Code' }
 	] as const;
-	let activeTab: (typeof tabs)[number]['id'] = $state('email');
+	let activeTab: (typeof tabs)[number]['id'] = $state('link');
 </script>
 
 <svelte:head>
@@ -44,27 +44,26 @@
 	</div>
 
 	<div class="mt-6 rounded-xl border border-form-border bg-page p-6 shadow-sm">
-		{#if activeTab === 'email'}
-			<h2 class="text-base font-semibold text-heading">Email a Reset Link</h2>
+		{#if activeTab === 'link'}
+			<h2 class="text-base font-semibold text-heading">Create a Reset Link</h2>
 			<p class="mt-1 text-base text-muted">
-				Enter your admin username or email address and we will send a password reset link to your
-				email.
+				Enter your admin username or email address to create a password reset link.
 			</p>
 
-			{#if form?.emailSent}
+			{#if form?.linkCreated}
 				<div
 					role="status"
 					class="mt-4 rounded-lg border border-form-border bg-page p-4 text-base text-success"
 				>
 					If the username or email address matches our records, a password reset link has been
-					dispatched. Please check your inbox (and server logs).
+					created.
 				</div>
 			{:else}
 				<form
 					method="POST"
-					action="?/requestEmailLink"
+					action="?/requestLink"
 					class="mt-4 space-y-4"
-					use:enhance={emailForm.submit}
+					use:enhance={linkForm.submit}
 				>
 					<Field
 						id="identifier"
@@ -73,11 +72,11 @@
 						autocomplete="username"
 						placeholder="admin or admin@example.com"
 					/>
-					<FormStatus error={form?.emailError} />
+					<FormStatus error={form?.linkError} />
 					<SubmitButton
-						pending={emailForm.pending}
-						label="Send Reset Link"
-						pendingLabel="Sending link…"
+						pending={linkForm.pending}
+						label="Create Reset Link"
+						pendingLabel="Creating link…"
 						class="btn-primary w-full"
 					/>
 				</form>

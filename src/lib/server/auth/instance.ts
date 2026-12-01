@@ -7,7 +7,6 @@ import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { building, dev } from '$app/env';
 import { getRequestEvent } from '$app/server';
 import { db } from '../db';
-import { sendPasswordResetEmail } from '../email';
 import { runMigrations } from '../migrations';
 import { siteOrigin } from '../origin';
 import { hashSecret, verifySecret } from './passwords';
@@ -58,13 +57,9 @@ const options = {
 			hash: hashSecret,
 			verify: ({ hash, password }) => verifySecret(password, hash)
 		},
-		async sendResetPassword({ user, token }) {
+		async sendResetPassword({ token }) {
 			const context = await auth.$context;
 			const resetUrl = `${siteOrigin(getRequestEvent().url)}/admin/reset?token=${token}`;
-			if (!(await sendPasswordResetEmail(user.email, resetUrl))) {
-				await context.internalAdapter.deleteVerificationByIdentifier(RESET_TOKEN_PREFIX + token);
-				return;
-			}
 			await context.adapter.deleteMany({
 				model: 'verification',
 				where: [
@@ -72,6 +67,9 @@ const options = {
 					{ field: 'identifier', operator: 'ne', value: await storedResetIdentifier(token) }
 				]
 			});
+			console.info(
+				`[PASSWORD RESET] Link, valid once for ${RESET_TOKEN_MAX_AGE_SECONDS / 60} minutes: ${resetUrl}`
+			);
 		}
 	},
 	plugins: [

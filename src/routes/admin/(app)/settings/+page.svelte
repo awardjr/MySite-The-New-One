@@ -54,8 +54,8 @@
 <div class="mt-6 space-y-10">
 	<SettingsSection title="Account Profile">
 		{#snippet description()}
-			Update your admin username and email address used for notifications and password recovery.
-			Because password reset links are sent to this address, changes need your current password.
+			Update your admin username and email address. You can sign in with either, so changes need
+			your current password.
 		{/snippet}
 
 		<form
@@ -308,8 +308,8 @@
 
 	<SettingsSection title="Emergency Recovery Code">
 		{#snippet description()}
-			An emergency recovery code lets you reset your password if you forget it and can't receive
-			reset emails. Two-factor authentication still applies when you sign in afterwards.
+			An emergency recovery code lets you reset your password if you forget it. Two-factor
+			authentication still applies when you sign in afterwards.
 		{/snippet}
 
 		{#if form?.recoverySuccess && form.newRecoveryKey}

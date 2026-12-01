@@ -4,11 +4,10 @@ vi.mock('#lib/server/db.js', async () => {
 	const { migratedTestDb } = await import('./test-db');
 	return { db: await migratedTestDb() };
 });
-vi.mock('#lib/server/email.js', () => ({ sendPasswordResetEmail: vi.fn(async () => true) }));
 vi.mock('$app/env', () => ({ dev: false, browser: false, building: false }));
 
 import { fakeCookies, uniqueAddress } from './route-helpers';
-import { authHeaders, seedAdmin } from './auth-helpers';
+import { authHeaders, captureResetLinks, seedAdmin } from './auth-helpers';
 import { getTestDb } from './test-db';
 import {
 	createAdmin,
@@ -16,10 +15,9 @@ import {
 	hashSecret,
 	loginAttempts,
 	normalizeRecoveryKey,
-	requestEmailPasswordReset,
+	requestPasswordReset,
 	verifySecret
 } from '#lib/server/auth.js';
-import { sendPasswordResetEmail } from '#lib/server/email.js';
 
 const testDb = getTestDb();
 const PASSWORD = 'supersecret123';
@@ -32,6 +30,7 @@ beforeEach(async () => {
 
 afterEach(() => {
 	vi.useRealTimers();
+	vi.restoreAllMocks();
 });
 
 describe('password hashing', () => {
@@ -91,10 +90,10 @@ describe('stored secrets', () => {
 		JSON.stringify(testDb.prepare(`SELECT * FROM "${table}"`).all());
 
 	it('keeps reset tokens only as hashes', async () => {
+		const links = captureResetLinks();
 		authHeaders(fakeCookies());
-		await requestEmailPasswordReset('admin');
-		const link = vi.mocked(sendPasswordResetEmail).mock.calls.at(-1)?.[1] ?? '';
-		const token = new URL(link).searchParams.get('token') ?? '';
+		await requestPasswordReset('admin');
+		const token = new URL(links[0]).searchParams.get('token') ?? '';
 
 		expect(token).toHaveLength(24);
 		expect(columnValues('verification')).not.toContain(token);

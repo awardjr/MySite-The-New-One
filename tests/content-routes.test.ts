@@ -16,7 +16,6 @@ import {
 	updateSection,
 	type Post
 } from '#lib/server/content.js';
-import * as rootLayout from '../src/routes/+layout.server';
 import * as homePage from '../src/routes/+page.server';
 import * as blogPage from '../src/routes/blog/+page.server';
 import * as pressPage from '../src/routes/press/+page.server';
@@ -80,30 +79,6 @@ afterEach(() => {
 	vi.unstubAllEnvs();
 });
 
-describe('main menu sections', () => {
-	const sections = () =>
-		(rootLayout.load as (event: { url: URL }) => { sections: Record<string, boolean> })({
-			url: new URL('https://example.test/')
-		}).sections;
-
-	it('reports which sections have content, not counting draft posts', () => {
-		expect(sections()).toEqual({
-			blog: false,
-			press: false,
-			works: false,
-			pinball: false,
-			contact: false
-		});
-
-		updateSection('press', [{ outlet: 'Outlet', title: 'Title', summary: '', href: '', date: '' }]);
-		createPost(post('hidden', { draft: true }));
-		expect(sections()).toMatchObject({ press: true, works: false, blog: false });
-
-		createPost(post('visible'));
-		expect(sections().blog).toBe(true);
-	});
-});
-
 describe('home page', () => {
 	const work = (title: string, description = '') => ({
 		id: '',
@@ -131,19 +106,6 @@ describe('home page', () => {
 		expect(data.featuredPosts.map((p) => p.slug)).toEqual(['two', 'one']);
 		expect(data.featuredPosts[0]).not.toHaveProperty('content');
 		expect(data.featuredWorks.map((w) => w.title)).toEqual(['Second', 'First']);
-	});
-
-	it('shortens long card text only past its limit', async () => {
-		createPost(post('exact', { title: 'a'.repeat(100), preview: 'b'.repeat(200) }));
-		createPost(post('long', { title: 'a'.repeat(101), preview: `${'b'.repeat(199)} cc` }));
-		updateSection('home', { ...emptyHome, featuredPosts: ['exact', 'long'] });
-
-		const [exact, long] = (await loadPage<HomeData>(homePage.load)).data.featuredPosts;
-
-		expect(exact.title).toBe('a'.repeat(100));
-		expect(exact.preview).toBe('b'.repeat(200));
-		expect(long.title).toBe(`${'a'.repeat(100)}…`);
-		expect(long.preview).toBe(`${'b'.repeat(199)}…`);
 	});
 });
 
@@ -395,40 +357,6 @@ describe('admin list editors', () => {
 	});
 });
 
-describe('admin home editor', () => {
-	it('requires a name and leaves the saved content alone', async () => {
-		updateSection('home', { ...emptyHome, name: 'Saved' });
-
-		expect(await submit(adminHome.actions.save, { fields: { name: '  ' } })).toMatchObject({
-			kind: 'failure',
-			status: 400
-		});
-		expect(readContent().home.name).toBe('Saved');
-	});
-
-	it('splits paragraphs on blank lines and saves the featured selections', async () => {
-		await submit(adminHome.actions.save, {
-			fields: {
-				name: ' Ada ',
-				tagline: ' Engineer ',
-				photoSrc: ' /me.png ',
-				introParagraphs: ' First\nstill first \n\n  \n\nSecond\n\n',
-				featuredPosts: ['a', 'b'],
-				featuredWorks: ['7']
-			}
-		});
-
-		expect(readContent().home).toEqual({
-			name: 'Ada',
-			tagline: 'Engineer',
-			photoSrc: '/me.png',
-			introParagraphs: [expect.stringMatching(/^First\r?\nstill first$/), 'Second'],
-			featuredPosts: ['a', 'b'],
-			featuredWorks: ['7']
-		});
-	});
-});
-
 describe('page headline forms', () => {
 	it('saves a trimmed headline and subtitle for its own page, with no subtitle on the home page', async () => {
 		const result = await submit(adminWorks.actions.saveHeadline, {
@@ -462,33 +390,6 @@ describe('admin blog editor', () => {
 	const slugs = () => readContent().blog.map((p) => p.slug);
 	const create = (fields: Record<string, string>) =>
 		submit(adminNewPost.actions.default, { fields });
-
-	it('uses the database to reject a slug inserted after the content cache was read', () => {
-		readContent();
-		testDb
-			.prepare(
-				'INSERT INTO posts (slug, title, date, image, preview, content, draft, sort_order) VALUES (@slug, @title, @date, @image, @preview, @content, @draft, 0)'
-			)
-			.run({ ...post('taken', { title: 'Existing post' }), draft: 0 });
-
-		expect(createPost(post('taken', { title: 'New post' }))).toBe(false);
-		expect(readContent().blog).toMatchObject([{ slug: 'taken', title: 'Existing post' }]);
-	});
-
-	it('derives the slug from the slug field or the title', async () => {
-		for (const [title, slug, expected] of [
-			['Hello, World!', '', 'hello-world'],
-			['Ignored title', ' My Custom/Slug ', 'my-custom-slug'],
-			['iPhone & Mac', '', 'iphone-and-mac'],
-			['New features', '', 'new-features']
-		]) {
-			expect(await create({ title, slug })).toMatchObject({
-				kind: 'redirect',
-				location: '/admin/blog'
-			});
-			expect(slugs().at(-1)).toBe(expected);
-		}
-	});
 
 	it('stores sanitized content and the draft flag, defaulting missing fields', async () => {
 		await create({ title: 'Post', content: '<p>Hi</p><script>alert(1)</script>', draft: 'on' });

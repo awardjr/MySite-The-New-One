@@ -63,12 +63,12 @@ describe('resolveUploadPath', () => {
 
 	it('rejects non-images and paths that leave or are the upload dir', () => {
 		for (const file of [
-			'cms.sqlite3',
+			'test.sqlite3',
 			'page.html',
 			'noextension',
 			'a.png.exe',
 			'.png',
-			'../data/cms.sqlite3',
+			'../data/test.sqlite3',
 			'../secret.png',
 			'a/../../secret.png',
 			'..',

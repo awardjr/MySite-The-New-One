@@ -1,16 +1,8 @@
-import fs from 'node:fs';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-
-const DEV_KEY = '.certs/localhost-key.pem';
-const DEV_CERT = '.certs/localhost.pem';
-const https =
-	fs.existsSync(DEV_KEY) && fs.existsSync(DEV_CERT)
-		? { key: fs.readFileSync(DEV_KEY), cert: fs.readFileSync(DEV_CERT) }
-		: undefined;
 
 const LICENSES_FILE = 'third-party-licenses.txt';
 

@@ -7,10 +7,10 @@ After=network-online.target
 ContainerName=mysite
 Image=ghcr.io/awardjr/mysite-the-new-one:latest
 Network=mysite.network
+PublishPort=127.0.0.1:3000:3000
 Volume=mysite-data.volume:/app/data
 Volume=mysite-uploads.volume:/app/uploads
 EnvironmentFile=%h/.config/mysite/mysite.env
-AutoUpdate=registry
 HealthCmd=node -e "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 HealthInterval=30s
 HealthStartPeriod=15s

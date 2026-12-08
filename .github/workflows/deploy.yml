@@ -21,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24.x'
           cache: 'npm'
@@ -46,7 +46,7 @@ jobs:
       image: ${{ steps.image.outputs.image }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Compute image name
         id: image
@@ -83,6 +83,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
       - name: Configure SSH
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -98,28 +101,67 @@ jobs:
           fi
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      - name: Pull image and restart service
+      - name: Copy Quadlet units
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          tar -czf - -C deploy quadlet \
+            | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" \
+              'rm -rf ~/.cache/mysite-deploy && mkdir -p ~/.cache/mysite-deploy && tar -xzf - -C ~/.cache/mysite-deploy'
+
+      - name: Install units, pull image and restart service
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           IMAGE: ${{ needs.build.outputs.image }}
         run: |
           ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" \
-            "set -e
-             export XDG_RUNTIME_DIR=\${XDG_RUNTIME_DIR:-/run/user/\$(id -u)}
-             podman pull '$IMAGE:$GITHUB_SHA'
-             podman tag '$IMAGE:$GITHUB_SHA' '$IMAGE:latest'
-             systemctl --user restart mysite.service
-             healthy=
-             for attempt in \$(seq 1 30); do
-               if podman healthcheck run mysite >/dev/null 2>&1; then
-                 healthy=yes
-                 break
-               fi
-               sleep 2
-             done
-             if [ -z \"\$healthy\" ]; then
-               echo '::error::mysite did not become healthy after the restart. Check journalctl --user -u mysite.service on the server.'
-               exit 1
-             fi
-             podman image prune -f"
+            bash -s -- "$IMAGE" "$GITHUB_SHA" <<'EOF'
+          {
+            set -euo pipefail
+            image="$1"
+            tag="$2"
+            staged="$HOME/.cache/mysite-deploy/quadlet"
+            env_file="$HOME/.config/mysite/mysite.env"
+            unit_dir="$HOME/.config/containers/systemd"
+            quadlet=/usr/lib/systemd/user-generators/podman-user-generator
+            export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+            if [[ ! -f "$env_file" ]]; then
+              echo "::error::Missing $env_file: copy deploy/mysite.env.example there and edit it."
+              exit 1
+            fi
+
+            units=$(QUADLET_UNIT_DIRS="$staged" "$quadlet" -dryrun -user)
+            if [[ "$units" != *"---mysite.service---"* ]]; then
+              echo "::error::The Quadlet units don't produce mysite.service."
+              exit 1
+            fi
+
+            podman pull "$image:$tag"
+            podman tag "$image:$tag" "$image:latest"
+            podman untag "$image:$tag" "$image:$tag"
+
+            mkdir -p "$unit_dir"
+            cp "$staged"/* "$unit_dir/"
+            systemctl --user daemon-reload
+            systemctl --user restart mysite.service
+
+            healthy=
+            for _ in $(seq 1 30); do
+              if podman healthcheck run mysite >/dev/null 2>&1; then
+                healthy=yes
+                break
+              fi
+              sleep 2
+            done
+
+            if [[ -z "$healthy" ]]; then
+              echo "::error::mysite did not become healthy after the restart. Check journalctl --user -u mysite.service on the server."
+              exit 1
+            fi
+
+            podman image prune -f
+          } </dev/null
+          EOF

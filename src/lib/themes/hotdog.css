@@ -45,7 +45,7 @@
 
 	--theme-field-label: var(--color-yellow-200);
 	--theme-field-border: var(--color-yellow-400);
-	--theme-field: transparent;
+	--theme-field: var(--color-red-950);
 	--theme-field-text: currentColor;
 	--theme-field-text-explicit: var(--color-yellow-100);
 	--theme-field-focus: var(--color-yellow-300);

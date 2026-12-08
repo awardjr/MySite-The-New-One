@@ -22,7 +22,7 @@
 :root {
 	--font-sans: 'Raleway Variable', sans-serif;
 	color-scheme: light;
-	scrollbar-color: var(--theme-menu-border) transparent;
+	scrollbar-color: var(--theme-menu-border) var(--theme-header);
 
 	@variant dark-theme {
 		color-scheme: dark;

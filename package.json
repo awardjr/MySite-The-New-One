@@ -73,7 +73,7 @@
 		"better-auth": "^1.7.18",
 		"better-sqlite3": "^13.0.3",
 		"date-fns": "^4.4.0",
-		"dompurify": "^3.4.17",
+		"dompurify": "^3.5.0",
 		"etag": "^1.8.1",
 		"feed": "^6.0.0",
 		"fresh": "^0.5.2",

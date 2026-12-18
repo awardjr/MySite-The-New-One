@@ -25,7 +25,7 @@ function sanitizeSvg(input: Buffer): Buffer {
 		FORBID_ATTR: ['style'],
 		RETURN_DOM_FRAGMENT: true
 	});
-	const svg = fragment.firstElementChild;
+	const svg = fragment?.firstElementChild;
 	if (svg?.localName !== 'svg') {
 		throw new UploadError('That file could not be read as an SVG image.');
 	}

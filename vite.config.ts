@@ -20,8 +20,6 @@ const utf8LicensesFile: Plugin = {
 
 export default defineConfig({
 	ssr: { noExternal: ['date-fns'] },
-	server: { https },
-	preview: { https },
 	build: {
 		rolldownOptions: { output: { comments: { legal: true } } }
 	},

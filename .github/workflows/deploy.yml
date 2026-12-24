@@ -13,16 +13,22 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/awardjr/mysite-the-new-one
+  SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
 
 jobs:
   test:
-    name: Check, test and build
+    uses: ./.github/workflows/buildapp.yml
+
+  build:
+    name: Build and push image (Podman)
+    needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Check the site address
-        env:
-          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
         run: |
           if [[ ! "$SITE_ORIGIN" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]]; then
             echo "::error::Set the SITE_ORIGIN repository variable to the site's address, such as https://example.com, with no slash at the end."
@@ -32,58 +38,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24.x'
-          cache: 'npm'
-
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
-
-  build:
-    name: Build and push image (Podman)
-    needs: test
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    outputs:
-      image: ${{ steps.image.outputs.image }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Compute image name
-        id: image
-        run: echo "image=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-
-      - name: Log in to GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login "$REGISTRY" -u "${{ github.actor }}" --password-stdin
-
-      - name: Build image with Podman
+      - name: Build and push image
         env:
-          IMAGE: ${{ steps.image.outputs.image }}
-          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          podman build \
-            --format docker \
-            --file ./Containerfile \
-            --build-arg "ORIGIN=$SITE_ORIGIN" \
-            --tag "$IMAGE:latest" \
-            --tag "$IMAGE:${GITHUB_SHA::7}" \
-            --tag "$IMAGE:$GITHUB_SHA" \
-            .
-
-      - name: Push image with Podman
-        env:
-          IMAGE: ${{ steps.image.outputs.image }}
-        run: |
+          printf '%s' "$REGISTRY_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          podman build --format docker --build-arg "ORIGIN=$SITE_ORIGIN" \
+            --tag "$IMAGE:latest" --tag "$IMAGE:$GITHUB_SHA" .
           podman push "$IMAGE:latest"
-          podman push "$IMAGE:${GITHUB_SHA::7}"
           podman push "$IMAGE:$GITHUB_SHA"
 
   deploy:
@@ -100,8 +62,6 @@ jobs:
 
       - name: Deploy
         env:
-          IMAGE: ${{ needs.build.outputs.image }}
-          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -136,8 +96,6 @@ jobs:
               '
 
       - name: Check the public address
-        env:
-          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
         run: |
           options=(--fail --silent --show-error --output /dev/null --max-time 15 --retry 3)
           if [[ "$SITE_ORIGIN" =~ ^https://[0-9.]+(:[0-9]+)?$ ]]; then

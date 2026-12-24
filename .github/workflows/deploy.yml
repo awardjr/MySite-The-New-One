@@ -20,6 +20,15 @@ jobs:
     name: Check, test and build
     runs-on: ubuntu-latest
     steps:
+      - name: Check the site address
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+        run: |
+          if [[ ! "$SITE_ORIGIN" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]]; then
+            echo "::error::Set the SITE_ORIGIN repository variable to the site's address, such as https://example.com, with no slash at the end."
+            exit 1
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v7
 
@@ -82,86 +91,58 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Configure SSH
+      - name: Deploy
         env:
+          IMAGE: ${{ needs.build.outputs.image }}
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
+          for name in VPS_HOST VPS_USER VPS_SSH_KEY VPS_KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Set the $name secret in the production environment."
+              exit 1
+            fi
+          done
+
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          if [ -z "$VPS_KNOWN_HOSTS" ]; then
-            echo "::error::Set the VPS_KNOWN_HOSTS secret to the server's host key line(s). Get them with: ssh-keyscan -H <host>, and verify the fingerprint against the server."
-            exit 1
+          (umask 077; printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy)
+          printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+          printf '%s' "$REGISTRY_TOKEN" > deploy/registry-token
+          printf '%s=%q\n' \
+            IMAGE "$IMAGE" \
+            TAG "$GITHUB_SHA" \
+            SITE_ORIGIN "$SITE_ORIGIN" \
+            REGISTRY_USER "$GITHUB_ACTOR" > deploy/deploy.env
+
+          tar -cf - -C deploy quadlet deploy.sh deploy.env registry-token \
+            | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "ssh://$VPS_USER@$VPS_HOST" '
+                set -e
+                dir=$(mktemp -d)
+                trap "rm -rf $dir" EXIT
+                tar -xf - -C "$dir"
+                bash "$dir/deploy.sh"
+              '
+
+      - name: Check the public address
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+        run: |
+          options=(--fail --silent --show-error --output /dev/null --max-time 15 --retry 3)
+          if [[ "$SITE_ORIGIN" =~ ^https://[0-9.]+(:[0-9]+)?$ ]]; then
+            options+=(--insecure)
           fi
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      - name: Copy Quadlet units
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-        run: |
-          tar -czf - -C deploy quadlet \
-            | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" \
-              'rm -rf ~/.cache/mysite-deploy && mkdir -p ~/.cache/mysite-deploy && tar -xzf - -C ~/.cache/mysite-deploy'
-
-      - name: Install units, pull image and restart service
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          IMAGE: ${{ needs.build.outputs.image }}
-        run: |
-          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" \
-            bash -s -- "$IMAGE" "$GITHUB_SHA" <<'EOF'
-          {
-            set -euo pipefail
-            image="$1"
-            tag="$2"
-            staged="$HOME/.cache/mysite-deploy/quadlet"
-            env_file="$HOME/.config/mysite/mysite.env"
-            unit_dir="$HOME/.config/containers/systemd"
-            quadlet=/usr/lib/systemd/user-generators/podman-user-generator
-            export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-
-            if [[ ! -f "$env_file" ]]; then
-              echo "::error::Missing $env_file: copy deploy/mysite.env.example there and edit it."
-              exit 1
-            fi
-
-            units=$(QUADLET_UNIT_DIRS="$staged" "$quadlet" -dryrun -user)
-            if [[ "$units" != *"---mysite.service---"* ]]; then
-              echo "::error::The Quadlet units don't produce mysite.service."
-              exit 1
-            fi
-
-            podman pull "$image:$tag"
-            podman tag "$image:$tag" "$image:latest"
-            podman untag "$image:$tag" "$image:$tag"
-
-            mkdir -p "$unit_dir"
-            cp "$staged"/* "$unit_dir/"
-            systemctl --user daemon-reload
-            systemctl --user restart mysite.service
-
-            healthy=
-            for _ in $(seq 1 30); do
-              if podman healthcheck run mysite >/dev/null 2>&1; then
-                healthy=yes
-                break
-              fi
-              sleep 2
-            done
-
-            if [[ -z "$healthy" ]]; then
-              echo "::error::mysite did not become healthy after the restart. Check journalctl --user -u mysite.service on the server."
-              exit 1
-            fi
-
-            podman image prune -f
-          } </dev/null
-          EOF
+          if ! curl "${options[@]}" "$SITE_ORIGIN/"; then
+            echo "::warning::The site is running, but $SITE_ORIGIN doesn't reach it. Check MYSITE_DOMAIN in Caddy's CADDY_ENV, DNS and the firewall."
+          fi

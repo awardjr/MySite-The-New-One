@@ -14,11 +14,7 @@
 		"lint": "svelte-kit sync && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test": "vitest run",
-		"test:watch": "vitest",
-		"podman:build": "podman compose build",
-		"podman:up": "podman compose up -d",
-		"podman:down": "podman compose down",
-		"podman:logs": "podman compose logs -f"
+		"test:watch": "vitest"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

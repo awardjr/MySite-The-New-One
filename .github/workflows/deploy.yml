@@ -107,5 +107,6 @@ jobs:
             options+=(--insecure)
           fi
           if ! curl "${options[@]}" "$SITE_ORIGIN/"; then
-            echo "::warning::The site is running, but $SITE_ORIGIN doesn't reach it. Check MYSITE_DOMAIN in Caddy's CADDY_ENV, DNS and the firewall."
+            echo "::error::The new version is running on the server, but $SITE_ORIGIN doesn't reach it. Run the mycaddy workflow, then check MYSITE_DOMAIN in its CADDY_ENV, DNS and the firewall."
+            exit 1
           fi

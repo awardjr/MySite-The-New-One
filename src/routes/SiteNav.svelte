@@ -17,7 +17,7 @@
 	const allNavItems: { href: string; label: string; section?: keyof Sections }[] = [
 		{ href: resolve('/'), label: 'Home' },
 		{ href: resolve('blog'), label: 'Posts', section: 'blog' },
-		{ href: resolve('press'), label: 'Press', section: 'press' },
+		{ href: resolve('press'), label: 'Press & Appearances', section: 'press' },
 		{ href: resolve('works'), label: 'Works', section: 'works' },
 		{ href: resolve('pinball'), label: 'Pinball', section: 'pinball' },
 		{ href: resolve('contact'), label: 'Contact', section: 'contact' }

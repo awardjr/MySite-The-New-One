@@ -28,6 +28,11 @@ start_healthy() {
   return 1
 }
 
+if [[ "$(loginctl show-user "$(id -un)" --property=Linger --value 2>/dev/null)" != yes ]]; then
+  echo "::error::The site would stop when this user logs out. Run this on the server: sudo loginctl enable-linger $(id -un)"
+  exit 1
+fi
+
 mkdir -p "$config" "$units"
 if [[ ! -f "$env_file" ]]; then
   if podman volume exists mysite-data; then
@@ -52,6 +57,7 @@ podman tag "$IMAGE:$TAG" "$IMAGE:latest"
 podman untag "$IMAGE:$TAG" "$IMAGE:$TAG"
 echo "ORIGIN=$SITE_ORIGIN" >quadlet/origin.env
 
+started="$(date '+%F %T')"
 if install_from quadlet && start_healthy; then
   podman image prune -f || true
   echo "Deployed $TAG."
@@ -59,7 +65,11 @@ if install_from quadlet && start_healthy; then
 fi
 
 echo "::error::The new version did not become healthy."
-journalctl --user -u mysite.service -n 50 --no-pager || true
+echo "Health check result:"
+podman healthcheck run mysite || true
+podman inspect -f '{{json .State}}' mysite || true
+echo "Logs from this attempt:"
+journalctl --user -u mysite.service --since "$started" -n 50 --no-pager || true
 if [[ -n "$previous_image" && -f "$previous/mysite.container" ]]; then
   podman tag "$previous_image" "$IMAGE:latest"
   if install_from "$previous" && start_healthy; then

@@ -76,7 +76,7 @@ jobs:
           done
 
           if [[ "$SITE_ORIGIN" != https://* ]]; then
-            echo "::error::SITE_ORIGIN has no https:// in the deploy job. Delete any SITE_ORIGIN from the production environment, which overrides the repository variable."
+            echo "::error::SITE_ORIGIN must start with https://."
             exit 1
           fi
 

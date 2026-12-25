@@ -4,12 +4,16 @@
 	import AdminHeading from '#lib/components/admin/AdminHeading.svelte';
 	import FormStatus from '#lib/components/admin/FormStatus.svelte';
 	import SubmitButton from '#lib/components/admin/SubmitButton.svelte';
-	import HeadlineForm from '#lib/components/admin/HeadlineForm.svelte';
+	import HeadlineFields from '#lib/components/admin/HeadlineFields.svelte';
+	import SaveBar from '#lib/components/admin/SaveBar.svelte';
+	import { pendingForm } from '#lib/pendingForm.svelte.js';
+	import { trackChanges } from '#lib/unsavedChanges.js';
 	import type { PageProps } from './$types';
 	import { resolve } from '$app/paths';
 
 	let { data, form }: PageProps = $props();
 
+	const saveForm = pendingForm({ reset: false });
 	const deletingSlugs = new SvelteSet<string>();
 </script>
 
@@ -17,12 +21,16 @@
 	Edit the page headline, subtitle, and posts shown on the public blog.
 </AdminHeading>
 
-<HeadlineForm
-	headline={data.headline}
-	subtitle={data.subtitle}
-	saved={!!form?.headlineSuccess}
-	headlinePlaceholder="Blog"
-/>
+<form
+	method="POST"
+	action="?/saveHeadline"
+	class="mt-4"
+	use:enhance={saveForm.submit}
+	use:trackChanges
+>
+	<HeadlineFields headline={data.headline} subtitle={data.subtitle} headlinePlaceholder="Blog" />
+	<SaveBar pending={saveForm.pending} saved={form?.headlineSuccess} />
+</form>
 
 <div class="mt-6 flex items-center justify-between">
 	<div>

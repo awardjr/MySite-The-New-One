@@ -14,6 +14,8 @@ import Youtube from '@tiptap/extension-youtube';
 import { UPLOAD_IMAGE_TYPES } from '#lib/imageTypes.js';
 import { HtmlEmbed } from './htmlEmbed';
 
+const SAVE_BAR_CLEARANCE = 96;
+
 export function createEditor({
 	element,
 	content,
@@ -31,6 +33,8 @@ export function createEditor({
 		element,
 		content,
 		editorProps: {
+			scrollThreshold: { top: 0, right: 0, bottom: SAVE_BAR_CLEARANCE, left: 0 },
+			scrollMargin: { top: 5, right: 5, bottom: SAVE_BAR_CLEARANCE, left: 5 },
 			attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label }
 		},
 		extensions: [

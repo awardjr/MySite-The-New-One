@@ -4,7 +4,6 @@ import {
 	getHeadlineForPage,
 	type ContactLink
 } from '#lib/server/content.js';
-import { saveHeadlineAction } from '#lib/server/headlineAction.js';
 import { saveListAction } from '#lib/server/listAction.js';
 import { z } from 'zod';
 import { fields, text } from '#lib/server/forms.js';
@@ -15,8 +14,8 @@ export const load: PageServerLoad = () => {
 };
 
 export const actions: Actions = {
-	saveHeadline: saveHeadlineAction('contact'),
 	save: saveListAction('links', {
+		page: 'contact',
 		row: z.object({
 			label: fields.text,
 			href: fields.safeUrl,

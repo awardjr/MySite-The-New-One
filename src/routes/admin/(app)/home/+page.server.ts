@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { readContent, updateSection, getHeadlineForPage } from '#lib/server/content.js';
-import { saveHeadlineAction } from '#lib/server/headlineAction.js';
+import { saveSubmittedHeadline } from '#lib/server/headlineAction.js';
 import { z } from 'zod';
 import { fields, firstIssue } from '#lib/server/forms.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,7 +36,6 @@ export const load: PageServerLoad = () => {
 };
 
 export const actions: Actions = {
-	saveHeadline: saveHeadlineAction('home', { subtitle: false }),
 	save: async ({ request }) => {
 		const formData = await request.formData();
 		const submitted = homeForm.safeParse({
@@ -53,6 +52,7 @@ export const actions: Actions = {
 		}
 
 		updateSection('home', submitted.data);
+		saveSubmittedHeadline('home', formData);
 		return { success: true };
 	}
 };

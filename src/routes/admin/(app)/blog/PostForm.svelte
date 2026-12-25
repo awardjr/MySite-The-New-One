@@ -5,10 +5,9 @@
 	import { pendingForm } from '#lib/pendingForm.svelte.js';
 	import { trackChanges } from '#lib/unsavedChanges.js';
 	import FormRow from '#lib/components/admin/FormRow.svelte';
-	import FormStatus from '#lib/components/admin/FormStatus.svelte';
 	import ImageUploadField from '#lib/components/admin/ImageUploadField.svelte';
 	import RichTextEditor from '#lib/components/admin/RichTextEditor.svelte';
-	import SubmitButton from '#lib/components/admin/SubmitButton.svelte';
+	import SaveBar from '#lib/components/admin/SaveBar.svelte';
 	import type { PostFields } from '#lib/server/content.js';
 
 	let {
@@ -82,9 +81,7 @@
 		Save as draft (hidden from the public blog)
 	</label>
 
-	<div class="flex flex-wrap items-center gap-3">
-		<SubmitButton pending={saveForm.pending} label={submitLabel} {pendingLabel} />
+	<SaveBar pending={saveForm.pending} error={form?.error} label={submitLabel} {pendingLabel}>
 		<a class="btn-secondary" href={resolve('admin/blog')}>Cancel</a>
-		<FormStatus error={form?.error} />
-	</div>
+	</SaveBar>
 </form>

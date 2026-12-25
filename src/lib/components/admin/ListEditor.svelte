@@ -3,9 +3,8 @@
 	import { enhance } from '$app/forms';
 	import { pendingForm } from '#lib/pendingForm.svelte.js';
 	import { acceptCurrentValue, formHasChanges, trackChanges } from '#lib/unsavedChanges.js';
-	import FormStatus from '#lib/components/admin/FormStatus.svelte';
-	import HeadlineForm from '#lib/components/admin/HeadlineForm.svelte';
-	import SubmitButton from '#lib/components/admin/SubmitButton.svelte';
+	import HeadlineFields from '#lib/components/admin/HeadlineFields.svelte';
+	import SaveBar from '#lib/components/admin/SaveBar.svelte';
 
 	let {
 		field,
@@ -30,7 +29,6 @@
 			error?: string;
 			success?: boolean;
 			notice?: string;
-			headlineSuccess?: boolean;
 		} | null;
 		addLabel: string;
 		removeLabel?: string;
@@ -45,7 +43,6 @@
 	let rowsElement: HTMLDivElement | undefined = $state();
 	let addButton: HTMLButtonElement | undefined = $state();
 	const saveForm = pendingForm({ reset: false });
-	let showSaved = $derived(!!form?.success);
 
 	$effect(() => {
 		const element = formElement;
@@ -59,19 +56,13 @@
 		});
 	});
 
-	function clearSaved() {
-		showSaved = false;
-	}
-
 	function add() {
 		items.push(newItem());
-		clearSaved();
 	}
 
 	async function remove(index: number) {
 		if (!confirm(`Remove "${itemName(items[index])}"?`)) return;
 		items.splice(index, 1);
-		clearSaved();
 
 		await tick();
 		const removeButtons = formElement?.querySelectorAll<HTMLButtonElement>('[data-remove]') ?? [];
@@ -81,7 +72,6 @@
 	async function move(index: number, direction: 'up' | 'down') {
 		const target = direction === 'up' ? index - 1 : index + 1;
 		[items[index], items[target]] = [items[target], items[index]];
-		clearSaved();
 
 		await tick();
 		const movedRow = rowsElement?.children[target];
@@ -92,24 +82,16 @@
 	}
 </script>
 
-<HeadlineForm
-	{headline}
-	{subtitle}
-	saved={!!form?.headlineSuccess}
-	{headlinePlaceholder}
-	oninput={clearSaved}
-/>
-
 <form
 	bind:this={formElement}
 	method="POST"
 	action="?/save"
-	class="mt-6 space-y-4"
+	class="mt-4 space-y-4"
 	use:enhance={saveForm.submit}
 	use:trackChanges
-	oninput={clearSaved}
-	onchange={clearSaved}
 >
+	<HeadlineFields {headline} {subtitle} {headlinePlaceholder} />
+
 	<input type="hidden" name={field} value={JSON.stringify(items)} />
 
 	<div bind:this={rowsElement} class="space-y-3">
@@ -157,8 +139,9 @@
 
 	<button bind:this={addButton} type="button" onclick={add} class="btn-add">{addLabel}</button>
 
-	<div class="flex flex-wrap items-center gap-3">
-		<SubmitButton pending={saveForm.pending} />
-		<FormStatus error={form?.error} saved={showSaved && (form?.notice ?? true)} />
-	</div>
+	<SaveBar
+		pending={saveForm.pending}
+		error={form?.error}
+		saved={form?.success && (form.notice ?? true)}
+	/>
 </form>

@@ -7,3 +7,13 @@ vi.mock('$app/server', async () => {
 	const { getActiveEvent } = await import('./request-event');
 	return { getRequestEvent: getActiveEvent };
 });
+
+if (typeof window !== 'undefined') {
+	window.ResizeObserver = class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	};
+	Element.prototype.animate = () =>
+		({ cancel: () => undefined, onfinish: null }) as unknown as Animation;
+}

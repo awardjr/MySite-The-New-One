@@ -61,8 +61,20 @@ function write<T>(change: () => T): T {
 	return result;
 }
 
-export function updateSection<K extends SectionKey>(key: K, value: SiteContent[K]): void {
-	write(() => sectionSetters[key](value));
+export interface HeadlineFields {
+	headline: string;
+	subtitle: string;
+}
+
+export function updateSection<K extends SectionKey>(
+	key: K,
+	value: SiteContent[K],
+	headline?: HeadlineFields
+): void {
+	write(() => {
+		sectionSetters[key](value);
+		if (headline) upsertPageHeadline({ page: key, ...headline });
+	});
 }
 
 function newestFirst<T extends { date: string }>(items: T[]): T[] {
@@ -92,7 +104,7 @@ export function getSectionsWithContent() {
 	};
 }
 
-export function getHeadlineForPage(page: string): { headline: string; subtitle: string } {
+export function getHeadlineForPage(page: string): HeadlineFields {
 	const found = readContent().pageHeadlines.find((item) => item.page === page);
 	return { headline: found?.headline ?? '', subtitle: found?.subtitle ?? '' };
 }

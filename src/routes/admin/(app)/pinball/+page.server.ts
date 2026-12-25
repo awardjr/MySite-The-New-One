@@ -20,7 +20,6 @@ const modeScore = z
 
 export const actions: Actions = {
 	save: saveListAction('machines', {
-		page: 'pinball',
 		row: z.object({
 			name: fields.text,
 			image: fields.text,
@@ -32,6 +31,6 @@ export const actions: Actions = {
 		}) satisfies z.ZodType<PinballMachine>,
 		keep: (machine) => machine.name,
 		skipReason: 'without a name',
-		save: (machines) => updateSection('pinball', machines)
+		save: (machines, headline) => updateSection('pinball', machines, headline)
 	})
 };

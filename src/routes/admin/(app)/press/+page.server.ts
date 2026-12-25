@@ -15,7 +15,6 @@ export const load: PageServerLoad = () => {
 
 export const actions: Actions = {
 	save: saveListAction('items', {
-		page: 'press',
 		row: z.object({
 			outlet: fields.text,
 			title: fields.text,
@@ -26,6 +25,6 @@ export const actions: Actions = {
 		keep: (item) => item.title,
 		skipReason: 'without a title',
 		linkField: 'href',
-		save: (items) => updateSection('press', items)
+		save: (items, headline) => updateSection('press', items, headline)
 	})
 };

@@ -374,6 +374,24 @@ describe('page headlines', () => {
 		expect(getHeadlineForPage('press')).toEqual({ headline: '', subtitle: '' });
 	});
 
+	it('are written in the same transaction as the page, so a failure saves neither', async () => {
+		updateSection('press', [{ outlet: '', title: 'Kept', summary: '', href: '', date: '' }]);
+		testDb.exec(`
+			CREATE TEMP TRIGGER reject_headline BEFORE INSERT ON page_headlines
+			BEGIN SELECT RAISE(ABORT, 'rejected'); END;
+		`);
+		try {
+			await expect(
+				submit(adminPress.actions.save, {
+					fields: { headline: 'New', items: json([{ title: 'Replaced' }]) }
+				})
+			).rejects.toThrow('rejected');
+		} finally {
+			testDb.exec('DROP TRIGGER reject_headline');
+		}
+		expect(readContent().press.map((item) => item.title)).toEqual(['Kept']);
+	});
+
 	it('are left alone when the page is rejected or no headline was sent', async () => {
 		saveHeadlineForPage('works', 'Kept', 'Too');
 		saveHeadlineForPage('home', 'Kept', '');

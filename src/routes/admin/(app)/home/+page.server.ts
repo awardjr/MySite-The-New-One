@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { readContent, updateSection, getHeadlineForPage } from '#lib/server/content.js';
-import { saveSubmittedHeadline } from '#lib/server/headlineAction.js';
+import { readHeadline } from '#lib/server/headlineAction.js';
 import { z } from 'zod';
 import { fields, firstIssue } from '#lib/server/forms.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -51,8 +51,7 @@ export const actions: Actions = {
 			return fail(400, { error: firstIssue(submitted.error) });
 		}
 
-		updateSection('home', submitted.data);
-		saveSubmittedHeadline('home', formData);
+		updateSection('home', submitted.data, readHeadline(formData));
 		return { success: true };
 	}
 };

@@ -15,7 +15,6 @@ export const load: PageServerLoad = () => {
 
 export const actions: Actions = {
 	save: saveListAction('links', {
-		page: 'contact',
 		row: z.object({
 			label: fields.text,
 			href: fields.safeUrl,
@@ -27,6 +26,6 @@ export const actions: Actions = {
 		}) satisfies z.ZodType<ContactLink>,
 		keep: (link) => link.label && link.href,
 		skipReason: 'without a label and a safe link',
-		save: (links) => updateSection('contact', links)
+		save: (links, headline) => updateSection('contact', links, headline)
 	})
 };

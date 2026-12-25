@@ -1,15 +1,16 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { saveHeadlineForPage } from './content';
+import { saveHeadlineForPage, type HeadlineFields } from './content';
 import { text } from './forms';
 
-export function saveSubmittedHeadline(page: string, formData: FormData): void {
-	if (!formData.has('headline')) return;
-	saveHeadlineForPage(page, text(formData.get('headline')), text(formData.get('subtitle')));
+export function readHeadline(formData: FormData): HeadlineFields | undefined {
+	if (!formData.has('headline')) return undefined;
+	return { headline: text(formData.get('headline')), subtitle: text(formData.get('subtitle')) };
 }
 
 export function saveHeadlineAction(page: string) {
 	return async ({ request }: RequestEvent): Promise<{ headlineSuccess: true }> => {
-		saveSubmittedHeadline(page, await request.formData());
+		const submitted = readHeadline(await request.formData());
+		if (submitted) saveHeadlineForPage(page, submitted.headline, submitted.subtitle);
 		return { headlineSuccess: true };
 	};
 }

@@ -1,22 +1,22 @@
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import type { z } from 'zod';
-import { saveSubmittedHeadline } from './headlineAction';
+import type { HeadlineFields } from './content';
+import { readHeadline } from './headlineAction';
 import { readJsonRows, text } from './forms';
 
 interface ListActionOptions<T> {
-	page: string;
 	row: z.ZodType<T>;
 	keep: (item: T) => unknown;
 	skipReason: string;
 	linkField?: keyof T & string;
-	save: (items: T[]) => void;
+	save: (items: T[], headline?: HeadlineFields) => void;
 }
 
 const count = (total: number, noun: string) => `${total} ${noun}${total === 1 ? '' : 's'}`;
 
 export function saveListAction<T>(
 	field: string,
-	{ page, row, keep, skipReason, linkField, save }: ListActionOptions<T>
+	{ row, keep, skipReason, linkField, save }: ListActionOptions<T>
 ) {
 	return async ({ request }: RequestEvent) => {
 		const formData = await request.formData();
@@ -27,8 +27,7 @@ export function saveListAction<T>(
 
 		const items = rows.map((submitted) => row.parse(submitted));
 		const kept = items.filter(keep);
-		save(kept);
-		saveSubmittedHeadline(page, formData);
+		save(kept, readHeadline(formData));
 
 		const skipped = rows.length - kept.length;
 		const removedLinks = linkField

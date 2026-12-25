@@ -6,6 +6,7 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+/.vitest
 
 .DS_Store
 Thumbs.db

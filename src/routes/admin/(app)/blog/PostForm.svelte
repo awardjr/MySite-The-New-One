@@ -71,7 +71,7 @@
 
 	<RichTextEditor bind:value={fields.content} id="content" label="Content" name="content" />
 
-	<label class="flex items-center gap-2 text-base text-field-label">
+	<label class="flex items-center gap-2 text-field-label">
 		<input
 			bind:checked={fields.draft}
 			class="rounded border-field-border"

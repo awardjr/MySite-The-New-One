@@ -77,7 +77,7 @@
 			name="introParagraphs"
 			bind:value={introParagraphs}
 			rows="8"
-			class="input font-mono text-base"></textarea>
+			class="input font-mono"></textarea>
 	</FormRow>
 
 	<FeaturedPicker

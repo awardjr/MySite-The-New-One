@@ -18,9 +18,9 @@
 
 <section class="mx-auto flex max-w-md flex-col justify-center py-16">
 	<h1 class="text-2xl font-bold tracking-tight text-heading">Create Admin Account</h1>
-	<p class="mt-1 text-base text-muted">
+	<p class="mt-1 text-muted">
 		Set up your admin credentials to manage and secure the <code
-			class="rounded bg-code px-1 py-0.5 font-mono text-base">/admin</code
+			class="rounded bg-code px-1 py-0.5 font-mono">/admin</code
 		> site.
 	</p>
 

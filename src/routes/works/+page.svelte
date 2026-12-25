@@ -47,7 +47,7 @@
 					<h2 class={['text-xl font-bold text-card-heading sm:text-2xl', work.link && 'sm:pr-8']}>
 						{work.title}
 					</h2>
-					<p class="text-base leading-relaxed text-card-copy">
+					<p class="leading-relaxed text-card-copy">
 						{work.description}
 					</p>
 					{#if work.platforms.length}

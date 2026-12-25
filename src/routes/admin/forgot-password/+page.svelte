@@ -18,18 +18,15 @@
 
 <section class="mx-auto flex max-w-md flex-col justify-center py-16">
 	<h1 class="text-2xl font-bold tracking-tight text-heading">Reset Password</h1>
-	<p class="mt-1 text-base text-muted">Create a link for setting a new admin password.</p>
+	<p class="mt-1 text-muted">Create a link for setting a new admin password.</p>
 
 	<div class="mt-6 rounded-xl border border-form-border bg-page p-6 shadow-sm">
-		<p class="text-base text-muted">
+		<p class="text-muted">
 			Enter your admin username or email address to create a password reset link.
 		</p>
 
 		{#if form?.linkCreated}
-			<div
-				role="status"
-				class="mt-4 rounded-lg border border-form-border bg-page p-4 text-base text-success"
-			>
+			<div role="status" class="mt-4 rounded-lg border border-form-border bg-page p-4 text-success">
 				If the username or email address matches our records, a password reset link has been
 				created.
 			</div>

@@ -6,18 +6,10 @@ vi.mock('#lib/server/db.js', async () => {
 });
 vi.mock('$app/env', () => ({ dev: false, browser: false, building: false }));
 
-import { fakeCookies, uniqueAddress } from './route-helpers';
-import { authHeaders, captureResetLinks, seedAdmin } from './auth-helpers';
+import { uniqueAddress } from './route-helpers';
+import { seedAdmin } from './auth-helpers';
 import { getTestDb } from './test-db';
-import {
-	createAdmin,
-	generateRecoveryKey,
-	hashSecret,
-	loginAttempts,
-	normalizeRecoveryKey,
-	requestPasswordReset,
-	verifySecret
-} from '#lib/server/auth.js';
+import { createAdmin, hashSecret, loginAttempts, verifySecret } from '#lib/server/auth.js';
 
 const testDb = getTestDb();
 const PASSWORD = 'supersecret123';
@@ -39,16 +31,6 @@ describe('password hashing', () => {
 			expect(await verifySecret('hunter22', stored), String(stored)).toBe(false);
 		}
 		expect(await verifySecret('', await hashSecret('x'))).toBe(false);
-	});
-});
-
-describe('recovery keys', () => {
-	it('generates distinct grouped keys and normalizes what people type', () => {
-		const key = generateRecoveryKey();
-
-		expect(key).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
-		expect(generateRecoveryKey()).not.toBe(key);
-		expect(normalizeRecoveryKey(' ab12-cd34 ef56_gh78 ')).toBe('AB12CD34EF56GH78');
 	});
 });
 
@@ -74,7 +56,7 @@ describe('attempt limits', () => {
 
 describe('admin account', () => {
 	it('allows only one account, even when inserted directly', async () => {
-		expect(await createAdmin('second', 'second@ideabutt.com', PASSWORD)).toBeNull();
+		expect(await createAdmin('second', 'second@ideabutt.com', PASSWORD)).toBe(false);
 		expect(() =>
 			testDb
 				.prepare(
@@ -82,20 +64,5 @@ describe('admin account', () => {
 				)
 				.run()
 		).toThrow(/Only one admin account/);
-	});
-});
-
-describe('stored secrets', () => {
-	const columnValues = (table: string) =>
-		JSON.stringify(testDb.prepare(`SELECT * FROM "${table}"`).all());
-
-	it('keeps reset tokens only as hashes', async () => {
-		const links = captureResetLinks();
-		authHeaders(fakeCookies());
-		await requestPasswordReset('admin');
-		const token = new URL(links[0]).searchParams.get('token') ?? '';
-
-		expect(token).toHaveLength(24);
-		expect(columnValues('verification')).not.toContain(token);
 	});
 });

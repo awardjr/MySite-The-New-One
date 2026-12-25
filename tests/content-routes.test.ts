@@ -206,7 +206,6 @@ describe('press page', () => {
 			['Older', 'December 31, 2023'],
 			['Undated', '']
 		]);
-		expect(readContent().press[0].title).toBe('Undated');
 	});
 });
 
@@ -260,34 +259,29 @@ describe('admin list editors', () => {
 		{ name: 'pinball', action: adminPinball.actions.save, field: 'machines' }
 	];
 
-	it('rejects a malformed payload, leaving stored rows alone, but treats a missing one as empty', async () => {
+	it('never replaces stored rows when the submitted list is malformed or missing', async () => {
 		updateSection('press', [{ outlet: 'O', title: 'Kept', summary: '', href: '', date: '' }]);
 
 		for (const { name, action, field } of editors) {
-			const result = await submit(action, { fields: { [field]: 'not json' } });
-			expect(result, name).toMatchObject({ kind: 'failure', status: 400 });
+			await expect(submit(action, { fields: { [field]: 'not json' } }), name).rejects.toThrow();
+			await expect(submit(action), name).rejects.toThrow();
 		}
 		expect(readContent().press[0].title).toBe('Kept');
-
-		for (const { name, action } of editors) {
-			expect((await submit(action)).data, name).toEqual({ success: true });
-		}
-		expect(readContent().press).toEqual([]);
 	});
 
-	it('cleans works, dropping untitled rows and unsafe links', async () => {
+	it('cleans works, dropping untitled rows', async () => {
 		const { data } = await saveRows(adminWorks.actions.save, 'items', [
 			{
 				id: '',
 				title: ' Game ',
 				description: ' D ',
 				image: ' /i.png ',
-				link: 'javascript:alert(1)',
-				platforms: [' PC ', '', 'Mac']
+				link: ' https://ideabutt.com ',
+				platforms: ['PC', 'Mac']
 			},
-			{ title: '   ' }
+			{ id: '', title: '   ', description: '', image: '', link: '', platforms: [] }
 		]);
-		expect(data.notice).toBe('Saved. Skipped 1 row without a title. Removed 1 unsafe link.');
+		expect(data.notice).toBe('Saved. Skipped 1 row without a title.');
 
 		const items = readContent().works;
 		expect(items).toHaveLength(1);
@@ -295,40 +289,37 @@ describe('admin list editors', () => {
 			title: 'Game',
 			description: 'D',
 			image: '/i.png',
-			link: '',
+			link: 'https://ideabutt.com',
 			platforms: ['PC', 'Mac']
 		});
 
-		const { id } = items[0];
-		const saveAgain = await submit(adminWorks.actions.save, {
-			fields: { items: json([{ id, title: 'Game' }]) }
-		});
-		expect(readContent().works[0].id).toBe(id);
+		const saveAgain = await saveRows(adminWorks.actions.save, 'items', items);
+		expect(readContent().works).toEqual(items);
 		expect(saveAgain.data.notice).toBeUndefined();
 	});
 
-	it('cleans press items, dropping untitled rows and unsafe links', async () => {
+	it('cleans press items, dropping untitled rows', async () => {
 		const { data } = await saveRows(adminPress.actions.save, 'items', [
-			{ outlet: ' O ', title: ' T ', summary: ' S ', href: 'data:text/html,x', date: ' D ' },
-			{ outlet: 'No title' }
+			{ outlet: ' O ', title: ' T ', summary: ' S ', href: ' /h ', date: ' D ' },
+			{ outlet: 'No title', title: '', summary: '', href: '', date: '' }
 		]);
-		expect(data.notice).toBe('Saved. Skipped 1 row without a title. Removed 1 unsafe link.');
+		expect(data.notice).toBe('Saved. Skipped 1 row without a title.');
 
 		expect(readContent().press).toEqual([
-			{ outlet: 'O', title: 'T', summary: 'S', href: '', date: 'D' }
+			{ outlet: 'O', title: 'T', summary: 'S', href: '/h', date: 'D' }
 		]);
 	});
 
-	it('keeps only contact links with a label and a safe address', async () => {
+	it('keeps only contact links with a label and an address', async () => {
 		const { data } = await saveRows(adminContact.actions.save, 'links', [
-			{ label: ' Mail ', href: ' mailto:me@ideabutt.com ', description: ' Hi ' },
-			{ label: 'Unsafe', href: 'javascript:alert(1)' },
-			{ label: '', href: 'https://ideabutt.com' }
+			{ label: ' Mail ', href: ' mailto:me@ideabutt.com ', icon: 'email', description: ' Hi ' },
+			{ label: 'No address', href: ' ', icon: 'link', description: '' },
+			{ label: '', href: 'https://ideabutt.com', icon: 'link', description: '' }
 		]);
-		expect(data.notice).toBe('Saved. Skipped 2 rows without a label and a safe link.');
+		expect(data.notice).toBe('Saved. Skipped 2 rows without a label and a link.');
 
 		expect(readContent().contact).toEqual([
-			{ label: 'Mail', href: 'mailto:me@ideabutt.com', icon: 'link', description: 'Hi' }
+			{ label: 'Mail', href: 'mailto:me@ideabutt.com', icon: 'email', description: 'Hi' }
 		]);
 	});
 
@@ -338,10 +329,13 @@ describe('admin list editors', () => {
 				name: ' Machine ',
 				image: ' /m.png ',
 				highScore: ' 100 ',
-				modeScores: [{ mode: ' Multiball ', score: ' 5 ' }, { mode: ' ', score: '1' }, null]
+				modeScores: [
+					{ mode: ' Multiball ', score: ' 5 ' },
+					{ mode: ' ', score: '1' }
+				]
 			},
-			{ name: 'No modes', modeScores: 'not a list' },
-			{ name: '  ' }
+			{ name: 'No modes', image: '', highScore: '', modeScores: [] },
+			{ name: '  ', image: '', highScore: '', modeScores: [] }
 		]);
 		expect(data.notice).toBe('Saved. Skipped 1 row without a name.');
 
@@ -358,9 +352,18 @@ describe('admin list editors', () => {
 });
 
 describe('page headlines', () => {
+	const workRow = {
+		id: '',
+		title: 'Game',
+		description: '',
+		image: '',
+		link: '',
+		platforms: []
+	};
+
 	it('are saved, trimmed, together with the rest of their page', async () => {
 		await submit(adminWorks.actions.save, {
-			fields: { headline: ' Works ', subtitle: ' Made things ', items: json([{ title: 'Game' }]) }
+			fields: { headline: ' Works ', subtitle: ' Made things ', items: json([workRow]) }
 		});
 		await submit(adminHome.actions.save, { fields: { headline: 'Hello', name: 'Me' } });
 		const blog = await submit(adminBlog.actions.saveHeadline, { fields: { headline: 'Writing' } });
@@ -378,7 +381,9 @@ describe('page headlines', () => {
 		saveHeadlineForPage('works', 'Kept', 'Too');
 		saveHeadlineForPage('home', 'Kept', '');
 
-		await submit(adminWorks.actions.save, { fields: { headline: 'New', items: 'not json' } });
+		await expect(
+			submit(adminWorks.actions.save, { fields: { headline: 'New', items: 'not json' } })
+		).rejects.toThrow();
 		await submit(adminWorks.actions.save, { fields: { items: '[]' } });
 		await submit(adminHome.actions.save, { fields: { headline: 'New', name: ' ' } });
 
@@ -388,14 +393,14 @@ describe('page headlines', () => {
 });
 
 describe('admin blog index', () => {
-	it('lists published posts and drafts in order with only summary fields', async () => {
+	it('lists published posts and drafts newest first with only summary fields', async () => {
 		createPost(post('published'));
 		createPost(post('draft', { draft: true }));
 
 		const { data } = await loadPage(adminBlog.load);
 		expect(data.posts).toStrictEqual([
-			{ slug: 'published', title: 'Title published', date: '2024-01-02', draft: false },
-			{ slug: 'draft', title: 'Title draft', date: '2024-01-02', draft: true }
+			{ slug: 'draft', title: 'Title draft', date: '2024-01-02', draft: true },
+			{ slug: 'published', title: 'Title published', date: '2024-01-02', draft: false }
 		]);
 	});
 });
@@ -409,7 +414,7 @@ describe('admin blog editor', () => {
 		await create({ title: 'Post', content: '<p>Hi</p><script>alert(1)</script>', draft: 'on' });
 		await create({ title: 'Plain' });
 
-		const [first, second] = readContent().blog;
+		const [second, first] = readContent().blog;
 		expect(first).toMatchObject({ content: '<p>Hi</p>', draft: true });
 		expect(second).toMatchObject({ date: '', image: '', preview: '', content: '', draft: false });
 	});

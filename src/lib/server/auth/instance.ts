@@ -1,5 +1,3 @@
-import { base64Url } from '@better-auth/utils/base64';
-import { createHash } from '@better-auth/utils/hash';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { twoFactor, username } from 'better-auth/plugins';
@@ -17,13 +15,6 @@ export const RESET_TOKEN_PREFIX = 'reset-password:';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 const RESET_TOKEN_MAX_AGE_SECONDS = 15 * 60;
 
-async function storedResetIdentifier(token: string): Promise<string> {
-	const digest = await createHash('SHA-256').digest(
-		new TextEncoder().encode(RESET_TOKEN_PREFIX + token)
-	);
-	return RESET_TOKEN_PREFIX + base64Url.encode(new Uint8Array(digest), { padding: false });
-}
-
 const options = {
 	database: db,
 	secret: building ? 'build-time-placeholder-secret-never-used-to-sign-anything' : undefined,
@@ -31,21 +22,8 @@ const options = {
 	telemetry: { enabled: false },
 	advanced: { cookiePrefix: 'cms', useSecureCookies: !dev },
 	session: { expiresIn: SESSION_MAX_AGE_SECONDS },
-	verification: {
-		storeIdentifier: {
-			default: 'hashed',
-			overrides: {
-				[RESET_TOKEN_PREFIX]: {
-					hash: (identifier) => storedResetIdentifier(identifier.slice(RESET_TOKEN_PREFIX.length))
-				}
-			}
-		}
-	},
 	user: {
-		changeEmail: { enabled: true, updateEmailWithoutVerification: true },
-		additionalFields: {
-			recoveryKeyHash: { type: 'string', required: false, input: false, returned: false }
-		}
+		changeEmail: { enabled: true, updateEmailWithoutVerification: true }
 	},
 	emailAndPassword: {
 		enabled: true,
@@ -58,15 +36,7 @@ const options = {
 			verify: ({ hash, password }) => verifySecret(password, hash)
 		},
 		async sendResetPassword({ token }) {
-			const context = await auth.$context;
 			const resetUrl = `${siteOrigin(getRequestEvent().url)}/admin/reset?token=${token}`;
-			await context.adapter.deleteMany({
-				model: 'verification',
-				where: [
-					{ field: 'identifier', operator: 'starts_with', value: RESET_TOKEN_PREFIX },
-					{ field: 'identifier', operator: 'ne', value: await storedResetIdentifier(token) }
-				]
-			});
 			console.info(
 				`[PASSWORD RESET] Link, valid once for ${RESET_TOKEN_MAX_AGE_SECONDS / 60} minutes: ${resetUrl}`
 			);

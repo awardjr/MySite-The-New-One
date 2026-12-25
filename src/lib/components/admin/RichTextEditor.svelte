@@ -2,7 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import Fa from 'svelte-fa';
 	import type { Attachment } from 'svelte/attachments';
-	import type { Editor } from '@tiptap/core';
+	import type { ChainedCommands, Editor } from '@tiptap/core';
 	import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 	import {
 		faAlignCenter,
@@ -58,7 +58,8 @@
 	type Tool = {
 		label: string;
 		icon?: IconDefinition;
-		run: (editor: Editor) => void;
+		command?: (chain: ChainedCommands) => ChainedCommands;
+		panel?: Panel;
 		active?: (editor: Editor) => boolean;
 		disabled?: (editor: Editor) => boolean;
 	};
@@ -84,20 +85,20 @@
 		label: string,
 		icon: IconDefinition,
 		type: string,
-		toggle: (editor: Editor) => void
-	): Tool => ({ label, icon, run: toggle, active: (editor) => editor.isActive(type) });
+		command: (chain: ChainedCommands) => ChainedCommands
+	): Tool => ({ label, icon, command, active: (editor) => editor.isActive(type) });
 
 	const align = (label: string, icon: IconDefinition, side: string): Tool => ({
 		label,
 		icon,
-		run: (editor) => editor.chain().focus().setTextAlign(side).run(),
+		command: (chain) => chain.setTextAlign(side),
 		active: (editor) => editor.isActive({ textAlign: side })
 	});
 
 	const togglePanelTool = (label: string, icon: IconDefinition, target: Panel): Tool => ({
 		label,
 		icon,
-		run: () => togglePanel(target),
+		panel: target,
 		active: (editor) =>
 			panel === target || (target === 'link' && panel === null && editor.isActive('link'))
 	});
@@ -107,35 +108,29 @@
 			{
 				label: 'Undo',
 				icon: faRotateLeft,
-				run: (editor) => editor.chain().focus().undo().run(),
+				command: (chain) => chain.undo(),
 				disabled: (editor) => !editor.can().undo()
 			},
 			{
 				label: 'Redo',
 				icon: faRotateRight,
-				run: (editor) => editor.chain().focus().redo().run(),
+				command: (chain) => chain.redo(),
 				disabled: (editor) => !editor.can().redo()
 			}
 		],
 		[
-			mark('Bold', faBold, 'bold', (e) => e.chain().focus().toggleBold().run()),
-			mark('Italic', faItalic, 'italic', (e) => e.chain().focus().toggleItalic().run()),
-			mark('Underline', faUnderline, 'underline', (e) => e.chain().focus().toggleUnderline().run()),
-			mark('Strikethrough', faStrikethrough, 'strike', (e) =>
-				e.chain().focus().toggleStrike().run()
-			),
-			mark('Subscript', faSubscript, 'subscript', (e) => e.chain().focus().toggleSubscript().run()),
-			mark('Superscript', faSuperscript, 'superscript', (e) =>
-				e.chain().focus().toggleSuperscript().run()
-			),
-			mark('Inline code', faCode, 'code', (e) => e.chain().focus().toggleCode().run()),
-			mark('Highlight', faHighlighter, 'highlight', (e) =>
-				e.chain().focus().toggleHighlight().run()
-			),
+			mark('Bold', faBold, 'bold', (chain) => chain.toggleBold()),
+			mark('Italic', faItalic, 'italic', (chain) => chain.toggleItalic()),
+			mark('Underline', faUnderline, 'underline', (chain) => chain.toggleUnderline()),
+			mark('Strikethrough', faStrikethrough, 'strike', (chain) => chain.toggleStrike()),
+			mark('Subscript', faSubscript, 'subscript', (chain) => chain.toggleSubscript()),
+			mark('Superscript', faSuperscript, 'superscript', (chain) => chain.toggleSuperscript()),
+			mark('Inline code', faCode, 'code', (chain) => chain.toggleCode()),
+			mark('Highlight', faHighlighter, 'highlight', (chain) => chain.toggleHighlight()),
 			{
 				label: 'Clear formatting',
 				icon: faEraser,
-				run: (editor) => editor.chain().focus().unsetAllMarks().run()
+				command: (chain) => chain.unsetAllMarks()
 			}
 		],
 		[
@@ -145,22 +140,18 @@
 			align('Justify', faAlignJustify, 'justify')
 		],
 		[
-			mark('Bulleted list', faListUl, 'bulletList', (e) =>
-				e.chain().focus().toggleBulletList().run()
-			),
-			mark('Numbered list', faListOl, 'orderedList', (e) =>
-				e.chain().focus().toggleOrderedList().run()
-			),
+			mark('Bulleted list', faListUl, 'bulletList', (chain) => chain.toggleBulletList()),
+			mark('Numbered list', faListOl, 'orderedList', (chain) => chain.toggleOrderedList()),
 			{
 				label: 'Outdent',
 				icon: faOutdent,
-				run: (editor) => editor.chain().focus().liftListItem('listItem').run(),
+				command: (chain) => chain.liftListItem('listItem'),
 				disabled: (editor) => !editor.can().liftListItem('listItem')
 			},
 			{
 				label: 'Indent',
 				icon: faIndent,
-				run: (editor) => editor.chain().focus().sinkListItem('listItem').run(),
+				command: (chain) => chain.sinkListItem('listItem'),
 				disabled: (editor) => !editor.can().sinkListItem('listItem')
 			}
 		],
@@ -173,45 +164,42 @@
 			{
 				label: 'Table',
 				icon: faTable,
-				run: (editor) =>
-					editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+				command: (chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
 				disabled: (editor) => editor.isActive('table')
 			},
-			mark('Block quote', faQuoteLeft, 'blockquote', (e) =>
-				e.chain().focus().toggleBlockquote().run()
-			),
-			mark('Code block', faFileCode, 'codeBlock', (e) => e.chain().focus().toggleCodeBlock().run()),
+			mark('Block quote', faQuoteLeft, 'blockquote', (chain) => chain.toggleBlockquote()),
+			mark('Code block', faFileCode, 'codeBlock', (chain) => chain.toggleCodeBlock()),
 			{
 				label: 'Horizontal line',
 				icon: faMinus,
-				run: (editor) => editor.chain().focus().setHorizontalRule().run()
+				command: (chain) => chain.setHorizontalRule()
 			}
 		]
 	];
 
 	const tableTools: Tool[] = [
-		{ label: 'Row above', run: (e) => e.chain().focus().addRowBefore().run() },
-		{ label: 'Row below', run: (e) => e.chain().focus().addRowAfter().run() },
-		{ label: 'Delete row', run: (e) => e.chain().focus().deleteRow().run() },
-		{ label: 'Column left', run: (e) => e.chain().focus().addColumnBefore().run() },
-		{ label: 'Column right', run: (e) => e.chain().focus().addColumnAfter().run() },
-		{ label: 'Delete column', run: (e) => e.chain().focus().deleteColumn().run() },
+		{ label: 'Row above', command: (chain) => chain.addRowBefore() },
+		{ label: 'Row below', command: (chain) => chain.addRowAfter() },
+		{ label: 'Delete row', command: (chain) => chain.deleteRow() },
+		{ label: 'Column left', command: (chain) => chain.addColumnBefore() },
+		{ label: 'Column right', command: (chain) => chain.addColumnAfter() },
+		{ label: 'Delete column', command: (chain) => chain.deleteColumn() },
 		{
 			label: 'Merge cells',
-			run: (e) => e.chain().focus().mergeCells().run(),
+			command: (chain) => chain.mergeCells(),
 			disabled: (e) => !e.can().mergeCells()
 		},
 		{
 			label: 'Split cell',
-			run: (e) => e.chain().focus().splitCell().run(),
+			command: (chain) => chain.splitCell(),
 			disabled: (e) => !e.can().splitCell()
 		},
 		{
 			label: 'Header row',
-			run: (e) => e.chain().focus().toggleHeaderRow().run(),
+			command: (chain) => chain.toggleHeaderRow(),
 			active: (e) => e.isActive('tableHeader')
 		},
-		{ label: 'Delete table', run: (e) => e.chain().focus().deleteTable().run() }
+		{ label: 'Delete table', command: (chain) => chain.deleteTable() }
 	];
 
 	const videoPanels = {
@@ -258,6 +246,11 @@
 
 	function withScheme(href: string): string {
 		return /^([a-z][a-z\d+.-]*:|[/#?])/i.test(href) ? href : `https://${href}`;
+	}
+
+	function runTool({ command, panel: target }: Tool) {
+		if (target) togglePanel(target);
+		else if (current && command) command(current.editor.chain().focus()).run();
 	}
 
 	function togglePanel(target: Panel) {
@@ -500,7 +493,7 @@
 							aria-label={tool.label}
 							aria-pressed={tool.active ? tool.active(current.editor) : undefined}
 							disabled={tool.disabled?.(current.editor)}
-							onclick={() => current && tool.run(current.editor)}
+							onclick={() => runTool(tool)}
 						>
 							{#if tool.icon}<Fa icon={tool.icon} />{/if}
 						</button>
@@ -521,7 +514,7 @@
 							class="tool"
 							aria-pressed={tool.active ? tool.active(current.editor) : undefined}
 							disabled={tool.disabled?.(current.editor)}
-							onclick={() => current && tool.run(current.editor)}
+							onclick={() => runTool(tool)}
 						>
 							{tool.label}
 						</button>
@@ -832,9 +825,6 @@
 	.editor :global(.html-embed-code) {
 		display: -webkit-box;
 		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 6;
-		line-clamp: 6;
 		margin-top: 0.25rem;
 		color: var(--color-card-heading);
 		font-family: ui-monospace, monospace;

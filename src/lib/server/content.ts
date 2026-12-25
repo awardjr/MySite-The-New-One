@@ -13,7 +13,6 @@ import {
 	type PostFields
 } from './content/blog';
 import { getPageHeadlines, upsertPageHeadline } from './content/pageheadlines';
-import type { PressItem } from './content/press';
 
 export type * from './content/home';
 export type * from './content/contact';
@@ -65,20 +64,8 @@ export function updateSection<K extends SectionKey>(key: K, value: SiteContent[K
 	write(() => sectionSetters[key](value));
 }
 
-function newestFirst<T extends { date: string }>(items: T[]): T[] {
-	return [...items].sort((a, b) => b.date.localeCompare(a.date));
-}
-
 export function getPublishedPosts(): Post[] {
-	return newestFirst(
-		readContent()
-			.blog.filter((post) => !post.draft)
-			.reverse()
-	);
-}
-
-export function getPressByDate(): PressItem[] {
-	return newestFirst(readContent().press);
+	return readContent().blog.filter((post) => !post.draft);
 }
 
 export function getSectionsWithContent() {

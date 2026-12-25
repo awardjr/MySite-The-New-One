@@ -1,8 +1,6 @@
 import { isAPIError } from 'better-auth/api';
-import { generateRandomString } from 'better-auth/crypto';
 import { unlessRejected } from './errors';
 import { auth, RESET_TOKEN_PREFIX } from './instance';
-import { hashSecret, verifySecret } from './passwords';
 
 export interface AdminUser {
 	id: string;
@@ -10,7 +8,6 @@ export interface AdminUser {
 	username: string;
 	displayUsername: string;
 	twoFactorEnabled: boolean;
-	recoveryKeyHash: string | null;
 }
 
 const context = await auth.$context;
@@ -28,37 +25,18 @@ export async function isSignedIn(headers: Headers): Promise<boolean> {
 	return (await auth.api.getSession({ headers })) !== null;
 }
 
-export function generateRecoveryKey(): string {
-	return generateRandomString(16, 'A-Z', '0-9').replace(/(.{4})(?=.)/g, '$1-');
-}
-
-export function normalizeRecoveryKey(key: string): string {
-	return key
-		.trim()
-		.toUpperCase()
-		.replace(/[^A-Z0-9]/g, '');
-}
-
-export async function rotateRecoveryKey(userId: string): Promise<string> {
-	const key = generateRecoveryKey();
-	await context.internalAdapter.updateUser(userId, {
-		recoveryKeyHash: await hashSecret(normalizeRecoveryKey(key))
-	});
-	return key;
-}
-
 export async function createAdmin(
 	username: string,
 	email: string,
 	password: string
-): Promise<string | null> {
+): Promise<boolean> {
 	try {
-		const { user } = await auth.api.signUpEmail({
+		await auth.api.signUpEmail({
 			body: { name: username, username, displayUsername: username, email, password }
 		});
-		return await rotateRecoveryKey(user.id);
+		return true;
 	} catch (error) {
-		if (await isAdminConfigured()) return null;
+		if (await isAdminConfigured()) return false;
 		throw error;
 	}
 }
@@ -138,6 +116,7 @@ export async function requestPasswordReset(identifier: string): Promise<void> {
 	const admin = await getAdmin();
 	const id = identifier.trim().toLowerCase();
 	if (!admin || (id !== admin.email.toLowerCase() && id !== admin.username.toLowerCase())) return;
+	await deleteResetTokens();
 	await auth.api.requestPasswordReset({ body: { email: admin.email } });
 }
 
@@ -156,31 +135,4 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
 	);
 	if (reset) await deleteResetTokens();
 	return reset !== null;
-}
-
-export async function resetPasswordWithRecoveryKey(
-	recoveryKey: string,
-	newPassword: string
-): Promise<string | null> {
-	const normalized = normalizeRecoveryKey(recoveryKey);
-	const admin = await getAdmin();
-	if (!normalized || !admin || !(await verifySecret(normalized, admin.recoveryKeyHash))) {
-		return null;
-	}
-
-	const newRecoveryKey = generateRecoveryKey();
-	const redeemed = await context.adapter.updateMany({
-		model: 'user',
-		where: [
-			{ field: 'id', value: admin.id },
-			{ field: 'recoveryKeyHash', value: admin.recoveryKeyHash }
-		],
-		update: { recoveryKeyHash: await hashSecret(normalizeRecoveryKey(newRecoveryKey)) }
-	});
-	if (redeemed !== 1) return null;
-
-	await context.internalAdapter.updatePassword(admin.id, await context.password.hash(newPassword));
-	await context.internalAdapter.deleteUserSessions(admin.id);
-	await deleteResetTokens();
-	return newRecoveryKey;
 }

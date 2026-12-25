@@ -15,7 +15,6 @@ import {
 	enableTotp,
 	hasSession,
 	passwordMatches,
-	recoveryKeyMatches,
 	seedAdmin,
 	sessionCount,
 	signIn
@@ -40,7 +39,6 @@ type Cookies = ReturnType<typeof fakeCookies>;
 const testDb = getTestDb();
 const PASSWORD = 'correct-password';
 const NEW_PASSWORD = 'brand-new-password';
-const RECOVERY_KEY = 'AAAA-BBBB-CCCC-DDDD';
 const LOGIN_URL = 'https://example.test/admin/login';
 
 const newPasswordFields = { newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD };
@@ -60,7 +58,7 @@ beforeEach(async () => {
 	vi.stubEnv('ORIGIN', '');
 	testDb.exec('DELETE FROM home');
 	resetLinks = captureResetLinks();
-	await seedAdmin('admin', 'admin@ideabutt.com', PASSWORD, RECOVERY_KEY);
+	await seedAdmin('admin', 'admin@ideabutt.com', PASSWORD);
 });
 
 afterEach(() => {
@@ -130,12 +128,6 @@ describe('login page', () => {
 		const cookies = fakeCookies();
 		expect(await submitPassword(cookies, address)).toMatchObject({ kind: 'failure', status: 429 });
 		expect(cookies.values.size).toBe(0);
-	});
-
-	it('sends visitors to setup when no admin exists', async () => {
-		clearAuth();
-		expect((await submitPassword()).location).toBe('/admin/setup');
-		expect((await loadPage(login.load, { url: LOGIN_URL })).location).toBe('/admin/setup');
 	});
 
 	it('tells the form about a pending code step and a completed reset', async () => {
@@ -252,18 +244,17 @@ describe('first-time setup page', () => {
 		clearAuth();
 	});
 
-	it('creates the account, signs in and shows a working recovery code', async () => {
+	it('creates the account, signs in and opens the dashboard', async () => {
 		const cookies = fakeCookies();
 
 		const result = await submit(setup.actions.default, { fields: validFields, cookies });
 
-		expect(result.kind).toBe('ok');
+		expect(result).toMatchObject({ kind: 'redirect', location: '/admin' });
 		expect(await getAdmin()).toMatchObject({
 			displayUsername: 'Owner',
 			email: 'owner@ideabutt.com'
 		});
 		expect(await passwordMatches(NEW_PASSWORD)).toBe(true);
-		expect(await recoveryKeyMatches(result.data.recoveryKey)).toBe(true);
 		expect(await hasSession(cookies)).toBe(true);
 	});
 
@@ -309,7 +300,7 @@ describe('first-time setup page', () => {
 		const result = await submit(setup.actions.default, {
 			fields: { ...validFields, setupToken: ' deploy-secret ' }
 		});
-		expect(result.kind).toBe('ok');
+		expect(result.location).toBe('/admin');
 	});
 
 	it('refuses to run once an account exists, even for a request racing the first', async () => {
@@ -318,7 +309,7 @@ describe('first-time setup page', () => {
 				submit(setup.actions.default, { fields: validFields, cookies })
 			)
 		);
-		expect(results.map((result) => result.kind).sort()).toEqual(['ok', 'redirect']);
+		expect(results.map((result) => result.location).sort()).toEqual(['/admin', '/admin/login']);
 		expect(sessionCount()).toBe(1);
 
 		await seedAdmin('admin', 'admin@ideabutt.com', PASSWORD);
@@ -333,12 +324,11 @@ describe('first-time setup page', () => {
 		expect((await submit(setup.actions.default)).location).toBe('/admin/login');
 	});
 
-	it('closes the page once an account exists, except to show the new recovery code', async () => {
+	it('closes the page once an account exists', async () => {
 		await seedAdmin('admin', 'admin@ideabutt.com', PASSWORD);
 
 		expect((await loadPage(setup.load)).location).toBe('/admin/login');
 		expect((await loadPage(setup.load, { locals: { isAdmin: true } })).location).toBe('/admin');
-		expect((await loadPage(setup.load, { method: 'POST' })).kind).toBe('ok');
 	});
 });
 
@@ -405,21 +395,10 @@ describe('password reset link page', () => {
 
 describe('forgot password page', () => {
 	const requestLink = (identifier: string, address = uniqueAddress(), url?: string) =>
-		submit(forgot.actions.requestLink, { fields: { identifier }, address, url });
-	const resetWithKey = (
-		recoveryKey: string,
-		address = uniqueAddress(),
-		fields = newPasswordFields
-	) =>
-		submit(forgot.actions.resetWithRecoveryKey, {
-			fields: { recoveryKey, ...fields },
-			address
-		});
+		submit(forgot.actions.default, { fields: { identifier }, address, url });
 
-	it('redirects signed-in admins and sites without an account', async () => {
+	it('redirects signed-in admins', async () => {
 		expect((await loadPage(forgot.load, { locals: { isAdmin: true } })).location).toBe('/admin');
-		clearAuth();
-		expect((await loadPage(forgot.load)).location).toBe('/admin/setup');
 	});
 
 	it('logs a working link for the username or email address of the admin', async () => {
@@ -471,58 +450,6 @@ describe('forgot password page', () => {
 		expect((await requestLink('admin', address)).status).toBe(429);
 		await settle();
 		expect(resetLinks).toHaveLength(5);
-	});
-
-	it('resets with the recovery code, shows its replacement and signs nobody in', async () => {
-		const existingSession = await signIn(PASSWORD);
-		const resetToken = await issueResetToken();
-		const address = uniqueAddress();
-		for (let i = 0; i < 4; i++) await resetWithKey('FFFF-0000-0000-0000', address);
-
-		const result = await resetWithKey(RECOVERY_KEY.toLowerCase(), address);
-
-		expect(result.data.passwordReset).toBe(true);
-		expect(await recoveryKeyMatches(result.data.newRecoveryKey)).toBe(true);
-		expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(false);
-		expect(await passwordMatches(NEW_PASSWORD)).toBe(true);
-		expect(await isValidResetToken(resetToken)).toBe(false);
-		expect(await hasSession(existingSession)).toBe(false);
-		expect(sessionCount()).toBe(0);
-
-		for (let i = 0; i < 4; i++) {
-			expect((await resetWithKey('FFFF-0000-0000-0000', address)).status).toBe(400);
-		}
-	});
-
-	it('rejects invalid input without using up the code', async () => {
-		const address = uniqueAddress();
-
-		for (const [key, fields] of [
-			['   ', newPasswordFields],
-			[RECOVERY_KEY, { newPassword: NEW_PASSWORD, confirmPassword: 'different-password' }]
-		] as const) {
-			expect(await resetWithKey(key, address, fields)).toMatchObject({
-				kind: 'failure',
-				status: 400
-			});
-		}
-
-		for (let i = 0; i < 5; i++) await resetWithKey('   ', address);
-
-		expect(await passwordMatches(PASSWORD)).toBe(true);
-		expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(true);
-		expect((await resetWithKey(RECOVERY_KEY, address)).data.passwordReset).toBe(true);
-	});
-
-	it('locks out an address guessing recovery codes, even for the right one', async () => {
-		const address = uniqueAddress();
-		for (let i = 0; i < 5; i++) {
-			expect((await resetWithKey('FFFF-0000-0000-0000', address)).status).toBe(400);
-		}
-
-		expect((await resetWithKey(RECOVERY_KEY, address)).status).toBe(429);
-		expect(await passwordMatches(PASSWORD)).toBe(true);
-		expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(true);
 	});
 });
 
@@ -655,24 +582,9 @@ describe('account settings', () => {
 				address
 			});
 
-			expect(result.status).toBe(401);
+			expect(result.status).toBe(429);
+			expect(result.data.passwordError).toMatch(/Too many attempts/);
 			expect(await passwordMatches(PASSWORD)).toBe(true);
-		});
-	});
-
-	describe('recovery key rotation', () => {
-		const rotate = (fields: Record<string, string>) =>
-			act(settings.actions.rotateRecoveryKey, fields);
-
-		it('replaces the key only after the password is confirmed', async () => {
-			expect((await rotate(WRONG)).status).toBe(401);
-			expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(true);
-
-			const { data } = await rotate(RIGHT);
-
-			expect(data.recoverySuccess).toBe(true);
-			expect(await recoveryKeyMatches(data.newRecoveryKey)).toBe(true);
-			expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(false);
 		});
 	});
 
@@ -734,54 +646,51 @@ describe('account settings', () => {
 	});
 
 	describe('with two-factor authentication on', () => {
-		let totp: TOTP;
 		let backupCodes: string[];
 
 		beforeEach(async () => {
-			({ totp, backupCodes } = await enableTotp(cookies, PASSWORD));
+			({ backupCodes } = await enableTotp(cookies, PASSWORD));
 		});
 
-		it('needs the password and a valid code for every account change', async () => {
+		it('needs the password for every account change', async () => {
 			const changes = [
 				settings.actions.updateProfile,
-				settings.actions.rotateRecoveryKey,
 				settings.actions.disableTwoFactor,
 				settings.actions.regenerateBackupCodes
 			];
-			const attempts = [{ ...WRONG, code: totp.generate() }, { ...RIGHT, code: '000000' }, RIGHT];
 
 			for (const action of changes) {
-				for (const fields of attempts) {
-					expect((await act(action, { ...profile, ...fields })).status).toBe(401);
-				}
+				expect((await act(action, { ...profile, ...WRONG })).status).toBe(401);
 			}
 
 			expect((await getAdmin())?.username).toBe('admin');
-			expect(await recoveryKeyMatches(RECOVERY_KEY)).toBe(true);
 			expect(await twoFactorEnabled()).toBe(true);
 		});
 
-		it('counts down backup codes as they are used, and replaces them with the password and a code', async () => {
+		it('counts down backup codes as they are used, and replaces them with the password', async () => {
+			const secondBrowser = fakeCookies();
 			const backupCodesLeft = async () =>
 				(await loadPage<{ backupCodesLeft: number }>(settings.load, { cookies })).data
 					.backupCodesLeft;
 
-			await act(settings.actions.rotateRecoveryKey, { ...RIGHT, code: backupCodes[0] });
+			const pending = await submit(login.actions.default, {
+				fields: { username: 'admin', password: PASSWORD },
+				cookies: secondBrowser
+			});
+			expect(pending.data).toEqual({ twoFactor: true });
+			await submit(login.actions.default, {
+				fields: { code: backupCodes[0] },
+				cookies: secondBrowser
+			});
 			expect(await backupCodesLeft()).toBe(backupCodes.length - 1);
 
-			const { data } = await act(settings.actions.regenerateBackupCodes, {
-				...RIGHT,
-				code: totp.generate()
-			});
+			const { data } = await act(settings.actions.regenerateBackupCodes, RIGHT);
 			expect(data.regeneratedBackupCodes).toHaveLength(backupCodes.length);
 			expect(await backupCodesLeft()).toBe(backupCodes.length);
 		});
 
-		it('turns off with the password and a valid code', async () => {
-			const { data } = await act(settings.actions.disableTwoFactor, {
-				...RIGHT,
-				code: totp.generate()
-			});
+		it('turns off with the password', async () => {
+			const { data } = await act(settings.actions.disableTwoFactor, RIGHT);
 
 			expect(data.twoFactorSuccess).toMatch(/now off/);
 			expect(await twoFactorEnabled()).toBe(false);

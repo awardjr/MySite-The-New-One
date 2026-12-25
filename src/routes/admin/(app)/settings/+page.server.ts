@@ -12,9 +12,7 @@ import {
 	loginAttempts,
 	pendingTotpUri,
 	regenerateBackupCodes,
-	rotateRecoveryKey,
 	startTotpSetup,
-	submitSecondFactor,
 	updateAdminProfile,
 	validateNewPassword,
 	validateProfile,
@@ -25,7 +23,6 @@ import { raw, text } from '#lib/server/forms.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const WRONG_PASSWORD = 'Current password is incorrect.';
-const WRONG_CODE = 'Authentication code is incorrect.';
 
 async function currentAdmin(): Promise<AdminUser> {
 	const admin = await getAdmin();
@@ -39,21 +36,13 @@ function totpIssuer(url: URL): string {
 
 async function confirmIdentity(
 	{ request, getClientAddress }: RequestEvent,
-	formData: FormData,
-	{ secondFactor }: { secondFactor: boolean }
-): Promise<string | null> {
+	formData: FormData
+): Promise<{ status: number; message: string } | null> {
 	const passwordOk = await loginAttempts.guard(getClientAddress(), () =>
 		checkPassword(request.headers, raw(formData, 'currentPassword'))
 	);
-	if (passwordOk !== true) return WRONG_PASSWORD;
-	if (!secondFactor) return null;
-
-	const code = await loginAttempts.guard(
-		getClientAddress(),
-		() => submitSecondFactor(request.headers, raw(formData, 'code')),
-		(outcome) => outcome === 'ok'
-	);
-	return code === 'ok' ? null : WRONG_CODE;
+	if (passwordOk === 'locked') return { status: 429, message: LOCKED_MESSAGE };
+	return passwordOk ? null : { status: 401, message: WRONG_PASSWORD };
 }
 
 async function twoFactorSetup(uri: string) {
@@ -78,21 +67,18 @@ export const load: PageServerLoad = async ({ url }) => {
 
 export const actions: Actions = {
 	updateProfile: async (event) => {
-		const admin = await currentAdmin();
 		const formData = await event.request.formData();
-		const username = text(formData.get('username'));
-		const email = text(formData.get('email'));
+		const username = text(formData, 'username');
+		const email = text(formData, 'email');
 
 		const profileError = validateProfile(username, email);
 		if (profileError) {
 			return fail(400, { profileError });
 		}
 
-		const identityError = await confirmIdentity(event, formData, {
-			secondFactor: admin.twoFactorEnabled
-		});
+		const identityError = await confirmIdentity(event, formData);
 		if (identityError) {
-			return fail(401, { profileError: identityError });
+			return fail(identityError.status, { profileError: identityError.message });
 		}
 
 		await updateAdminProfile(event.request.headers, username, email);
@@ -104,9 +90,9 @@ export const actions: Actions = {
 		const currentPassword = raw(formData, 'currentPassword');
 		const newPassword = raw(formData, 'newPassword');
 
-		const identityError = await confirmIdentity(event, formData, { secondFactor: false });
+		const identityError = await confirmIdentity(event, formData);
 		if (identityError) {
-			return fail(401, { passwordError: identityError });
+			return fail(identityError.status, { passwordError: identityError.message });
 		}
 		const passwordError = validateNewPassword(newPassword, raw(formData, 'confirmPassword'));
 		if (passwordError) {
@@ -117,18 +103,6 @@ export const actions: Actions = {
 			return fail(401, { passwordError: WRONG_PASSWORD });
 		}
 		return { passwordSuccess: true };
-	},
-
-	rotateRecoveryKey: async (event) => {
-		const admin = await currentAdmin();
-		const identityError = await confirmIdentity(event, await event.request.formData(), {
-			secondFactor: admin.twoFactorEnabled
-		});
-		if (identityError) {
-			return fail(401, { recoveryError: identityError });
-		}
-
-		return { recoverySuccess: true, newRecoveryKey: await rotateRecoveryKey(admin.id) };
 	},
 
 	startTwoFactor: async (event) => {
@@ -175,9 +149,9 @@ export const actions: Actions = {
 
 	disableTwoFactor: async (event) => {
 		const formData = await event.request.formData();
-		const identityError = await confirmIdentity(event, formData, { secondFactor: true });
+		const identityError = await confirmIdentity(event, formData);
 		if (identityError) {
-			return fail(401, { twoFactorError: identityError });
+			return fail(identityError.status, { twoFactorError: identityError.message });
 		}
 
 		if (!(await disableTotp(event.request.headers, raw(formData, 'currentPassword')))) {
@@ -188,9 +162,9 @@ export const actions: Actions = {
 
 	regenerateBackupCodes: async (event) => {
 		const formData = await event.request.formData();
-		const identityError = await confirmIdentity(event, formData, { secondFactor: true });
+		const identityError = await confirmIdentity(event, formData);
 		if (identityError) {
-			return fail(401, { backupCodesError: identityError });
+			return fail(identityError.status, { backupCodesError: identityError.message });
 		}
 
 		const codes = await regenerateBackupCodes(

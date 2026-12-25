@@ -1,5 +1,4 @@
 import { db } from '../db';
-import { parseJsonArray } from './utils';
 
 export type ModeScore = {
 	mode: string;
@@ -27,7 +26,7 @@ export function getPinball(): PinballMachine[] {
 	const rows = getPinballMachinesStmt.all() as PinballMachineRow[];
 	return rows.map((row) => ({
 		...row,
-		modeScores: parseJsonArray<ModeScore>(row.modeScores)
+		modeScores: JSON.parse(row.modeScores) as ModeScore[]
 	}));
 }
 

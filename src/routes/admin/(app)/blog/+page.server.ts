@@ -16,7 +16,7 @@ export const load: PageServerLoad = () => {
 
 export const actions: Actions = {
 	delete: async ({ request }) => {
-		const slug = text((await request.formData()).get('slug'));
+		const slug = text(await request.formData(), 'slug');
 
 		if (!slug) {
 			return fail(400, { error: 'Missing post slug.' });

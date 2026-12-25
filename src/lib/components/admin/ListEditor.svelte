@@ -26,7 +26,6 @@
 		subtitle: string;
 		headlinePlaceholder: string;
 		form?: {
-			error?: string;
 			success?: boolean;
 			notice?: string;
 		} | null;
@@ -139,9 +138,5 @@
 
 	<button bind:this={addButton} type="button" onclick={add} class="btn-add">{addLabel}</button>
 
-	<SaveBar
-		pending={saveForm.pending}
-		error={form?.error}
-		saved={form?.success && (form.notice ?? true)}
-	/>
+	<SaveBar pending={saveForm.pending} saved={form?.success && (form.notice ?? true)} />
 </form>

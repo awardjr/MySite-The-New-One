@@ -121,8 +121,7 @@ describe('saveUploadedImage', () => {
 			[image('a.png', 'application/pdf'), 'Unsupported file type'],
 			[image('a.png', 'image/bmp'), 'Unsupported file type'],
 			[image('a.png', ''), 'Unsupported file type'],
-			[image('a.png', 'image/png', NOT_AN_IMAGE), 'could not be read as an image'],
-			[image('a.svg', 'image/svg+xml', '<p>not a drawing</p>'), 'could not be read as an SVG']
+			[image('a.png', 'image/png', NOT_AN_IMAGE), 'could not be read as an image']
 		];
 
 		for (const [file, error] of refused) {
@@ -139,33 +138,13 @@ describe('saveUploadedImage', () => {
 		await expect(saveUploadedImage(overLimit)).rejects.toThrow('too large');
 	});
 
-	describe('SVG sanitizing', () => {
-		const saveSvg = async (svg: string) =>
-			fs.readFileSync(
-				storedPath(await saveUploadedImage(image('a.svg', 'image/svg+xml', svg))),
-				'utf8'
-			);
+	it('stores an SVG exactly as uploaded, styles included', async () => {
+		const svg =
+			'<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:red}</style><rect class="a" style="opacity:.5"/></svg>';
+		const publicPath = await saveUploadedImage(image('a.svg', 'image/svg+xml', svg));
 
-		it('keeps drawing markup and case-sensitive names, adding the SVG namespace', async () => {
-			const svg =
-				'<svg viewBox="0 0 10 10">' +
-				'<defs><clipPath id="c"><rect width="1" height="1"></rect></clipPath>' +
-				'<linearGradient id="g" gradientUnits="userSpaceOnUse"></linearGradient></defs>' +
-				'<text x="1">Hi\u00a0there</text></svg>';
-
-			expect(await saveSvg(svg)).toBe(
-				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">' +
-					'<defs><clipPath id="c"><rect width="1" height="1"/></clipPath>' +
-					'<linearGradient id="g" gradientUnits="userSpaceOnUse"/></defs>' +
-					'<text x="1">Hi\u00a0there</text></svg>'
-			);
-		});
-
-		it('removes style elements', async () => {
-			expect(await saveSvg('<svg><style>*{fill:url(https://x.test)}</style></svg>')).not.toMatch(
-				/style|x\.test/i
-			);
-		});
+		expect(publicPath).toMatch(/^\/uploads\/\d+-[0-9a-f]{12}\.svg$/);
+		expect(fs.readFileSync(storedPath(publicPath), 'utf8')).toBe(svg);
 	});
 });
 
@@ -206,15 +185,9 @@ describe('POST /admin/upload', () => {
 });
 
 describe('GET /uploads/*', () => {
-	const get = (file: string, headers: Record<string, string> = {}) =>
-		outcome<Response>(() =>
-			serveUpload({
-				params: { path: file },
-				request: new Request(`https://example.test/uploads/${file}`, { headers })
-			} as never)
-		);
-	const responseFor = async (file: string, headers?: Record<string, string>) =>
-		(await get(file, headers)).data;
+	const get = (file: string) =>
+		outcome<Response>(() => serveUpload({ params: { path: file } } as never));
+	const responseFor = async (file: string) => (await get(file)).data;
 
 	beforeEach(() => {
 		fs.writeFileSync(path.join(uploadDir, 'a.png'), PNG_BYTES);
@@ -245,13 +218,5 @@ describe('GET /uploads/*', () => {
 		for (const file of ['missing.png', 'notes.txt', 'folder.png']) {
 			expect(await get(file), file).toMatchObject({ kind: 'error', status: 404 });
 		}
-	});
-
-	it('answers 304 when the cached copy is current', async () => {
-		const etag = (await responseFor('a.png')).headers.get('ETag') as string;
-		const response = await responseFor('a.png', { 'If-None-Match': etag });
-
-		expect(response.status).toBe(304);
-		expect(await response.text()).toBe('');
 	});
 });

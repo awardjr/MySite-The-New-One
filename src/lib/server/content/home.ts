@@ -1,5 +1,4 @@
 import { db } from '../db';
-import { parseJsonArray } from './utils';
 
 export type HomeContent = {
 	name: string;
@@ -44,9 +43,9 @@ export function getHome(): HomeContent {
 	}
 	return {
 		...row,
-		introParagraphs: parseJsonArray<string>(row.introParagraphs),
-		featuredPosts: parseJsonArray<string>(row.featuredPosts),
-		featuredWorks: parseJsonArray<string>(row.featuredWorks)
+		introParagraphs: JSON.parse(row.introParagraphs) as string[],
+		featuredPosts: JSON.parse(row.featuredPosts) as string[],
+		featuredWorks: JSON.parse(row.featuredWorks) as string[]
 	};
 }
 

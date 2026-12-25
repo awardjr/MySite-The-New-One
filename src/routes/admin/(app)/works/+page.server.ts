@@ -6,7 +6,7 @@ import {
 } from '#lib/server/content.js';
 import { saveListAction } from '#lib/server/listAction.js';
 import { z } from 'zod';
-import { fields } from '#lib/server/forms.js';
+import { textField } from '#lib/server/forms.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
@@ -17,16 +17,15 @@ export const actions: Actions = {
 	save: saveListAction('items', {
 		page: 'works',
 		row: z.object({
-			id: fields.text,
-			title: fields.text,
-			description: fields.text,
-			image: fields.text,
-			link: fields.safeUrl,
-			platforms: fields.textList
+			id: textField,
+			title: textField,
+			description: textField,
+			image: textField,
+			link: textField,
+			platforms: z.array(textField)
 		}) satisfies z.ZodType<WorkItem>,
 		keep: (item) => item.title,
 		skipReason: 'without a title',
-		linkField: 'link',
 		save: (items) => updateSection('works', items)
 	})
 };

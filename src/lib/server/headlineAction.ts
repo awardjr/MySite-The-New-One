@@ -4,7 +4,7 @@ import { text } from './forms';
 
 export function saveSubmittedHeadline(page: string, formData: FormData): void {
 	if (!formData.has('headline')) return;
-	saveHeadlineForPage(page, text(formData.get('headline')), text(formData.get('subtitle')));
+	saveHeadlineForPage(page, text(formData, 'headline'), text(formData, 'subtitle'));
 }
 
 export function saveHeadlineAction(page: string) {

@@ -34,7 +34,7 @@ export const adminSections = [
 	{
 		href: resolve('admin/settings'),
 		label: 'Settings',
-		description: 'Profile, password, two-factor authentication, and recovery code.'
+		description: 'Profile, password, and two-factor authentication.'
 	}
 ];
 

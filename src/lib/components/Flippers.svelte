@@ -1,45 +1,20 @@
 <script lang="ts">
 	const sides = ['left', 'right'] as const;
-	const leftArrow = 'ArrowLeft';
-	const rightArrow = 'ArrowRight';
+	type Side = (typeof sides)[number];
+
+	const keySides: Record<string, Side | undefined> = { ArrowLeft: 'left', ArrowRight: 'right' };
+	const timers: Partial<Record<Side, ReturnType<typeof setTimeout>>> = {};
 	let flipped = $state({ left: false, right: false });
-	const timers: Record<string, ReturnType<typeof setTimeout>> = {};
 
-	function flip(side: (typeof sides)[number], keys: boolean = false) {
+	function flip(side: Side) {
 		flipped[side] = true;
-		if (keys) {
-			return;
-		}
 		clearTimeout(timers[side]);
-		timers[side] = setTimeout(() => unflip(side), 69);
+		timers[side] = setTimeout(() => (flipped[side] = false), 69);
 	}
 
-	function unflip(side: (typeof sides)[number]) {
-		flipped[side] = false;
-	}
-
-	function on_key_down(event: KeyboardEvent) {
-		switch (event.key) {
-			case leftArrow:
-				flip('left', true);
-				break;
-
-			case rightArrow:
-				flip('right', true);
-				break;
-		}
-	}
-
-	function on_key_up(event: KeyboardEvent) {
-		switch (event.key) {
-			case 'ArrowLeft':
-				unflip('left');
-				break;
-
-			case 'ArrowRight':
-				unflip('right');
-				break;
-		}
+	function onKey(event: KeyboardEvent) {
+		const side = keySides[event.key];
+		if (side) flipped[side] = event.type === 'keydown';
 	}
 </script>
 
@@ -51,7 +26,7 @@
 					class="transition-transform motion-reduce:transition-none"
 					style:transform-origin="421.8px 407px"
 					style:transform="rotate({flipped[side] ? -1 : -49}deg)"
-					style:transition-duration={flipped[side] ? '69ms' : '69ms'}
+					style:transition-duration="69ms"
 				>
 					<path
 						d="M147.31 275.985c-20.196-.23-31.676 32.785-12.646 43.386 87.042 50.526 175.913 102.776 261.92 152.034
@@ -67,4 +42,4 @@
 	{/each}
 </div>
 
-<svelte:window on:keydown={on_key_down} on:keyup={on_key_up} />
+<svelte:window onkeydown={onKey} onkeyup={onKey} />

@@ -35,7 +35,7 @@
 <div class="mt-6 flex items-center justify-between">
 	<div>
 		<h2 class="text-lg font-semibold text-heading">Posts</h2>
-		<p class="text-base text-muted">Create, edit, or remove posts.</p>
+		<p class="text-muted">Create, edit, or remove posts.</p>
 	</div>
 	<a href={resolve('admin/blog/new')} class="btn-primary shrink-0"> New Post </a>
 </div>
@@ -52,13 +52,13 @@
 					{post.title}
 					{#if post.draft}
 						<span
-							class="shrink-0 rounded-full bg-secondary-hover px-2 py-0.5 text-base font-medium text-form-hint"
+							class="shrink-0 rounded-full bg-secondary-hover px-2 py-0.5 font-medium text-form-hint"
 						>
 							Draft
 						</span>
 					{/if}
 				</p>
-				<p class="text-base text-subtle">{post.date} · /{post.slug}</p>
+				<p class="text-subtle">{post.date} · /{post.slug}</p>
 			</div>
 			<div class="flex shrink-0 items-center gap-2">
 				<a
@@ -102,6 +102,6 @@
 			</div>
 		</div>
 	{:else}
-		<p class="text-base text-subtle">No posts yet. Create your first one!</p>
+		<p class="text-subtle">No posts yet. Create your first one!</p>
 	{/each}
 </div>

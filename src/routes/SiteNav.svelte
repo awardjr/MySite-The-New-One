@@ -78,7 +78,7 @@
 				href={item.href}
 				aria-current={ariaCurrent(item.href)}
 				onclick={closeMobileMenu}
-				class="rounded px-2 py-2.5 text-base transition-colors {isActive
+				class="rounded px-2 py-2.5 transition-colors {isActive
 					? 'bg-nav-active font-semibold text-heading'
 					: 'text-nav-text hover:bg-nav-surface-hover hover:text-nav-hover'}"
 			>
@@ -151,7 +151,7 @@
 		></span>
 	</nav>
 
-	<div class="ml-auto flex shrink-0 items-center gap-2">
+	<div class="ml-auto flex shrink-0">
 		<ThemeToggle />
 	</div>
 </div>

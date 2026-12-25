@@ -29,15 +29,11 @@
 />
 
 <section class="py-6 sm:py-10">
-	<a href={resolve('blog')} class="text-base font-medium text-link hover:underline"
-		>← Back to Blog</a
-	>
+	<a href={resolve('blog')} class="font-medium text-link hover:underline">← Back to Blog</a>
 
 	<article class="mt-4 max-w-3xl">
 		{#if post.draft}
-			<p
-				class="mb-4 rounded-lg border border-danger-border px-3 py-2 text-base font-medium text-danger-text"
-			>
+			<p class="mb-4 rounded-lg border border-danger-border px-3 py-2 font-medium text-danger-text">
 				Draft preview — this post is hidden from the public blog.
 			</p>
 		{/if}

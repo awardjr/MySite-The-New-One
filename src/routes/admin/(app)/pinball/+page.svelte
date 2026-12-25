@@ -52,7 +52,7 @@
 			/>
 
 			<div class="space-y-2 rounded-lg border border-form-border-subtle p-2">
-				<p class="text-base font-medium text-form-hint">Mode Scores</p>
+				<p class="font-medium text-form-hint">Mode Scores</p>
 				{#each machine.modeScores as modeScore, j (j)}
 					<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
 						<input

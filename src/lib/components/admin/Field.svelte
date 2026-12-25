@@ -18,7 +18,7 @@
 </script>
 
 <div class={large ? 'space-y-2' : 'space-y-1'}>
-	<label for={id} class={['text-base font-medium', large ? 'text-field-label' : 'text-copy']}>
+	<label for={id} class={['font-medium', large ? 'text-field-label' : 'text-copy']}>
 		{label}
 	</label>
 	<input
@@ -29,6 +29,6 @@
 		class={[large ? 'input-lg' : 'input-auth', className]}
 	/>
 	{#if children}
-		<p id="{id}-hint" class="text-base text-muted">{@render children()}</p>
+		<p id="{id}-hint" class="text-muted">{@render children()}</p>
 	{/if}
 </div>

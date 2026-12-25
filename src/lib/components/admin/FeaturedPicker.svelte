@@ -6,15 +6,13 @@
 		name,
 		options,
 		selected = $bindable([]),
-		emptyText = 'Nothing available.',
-		onchange
+		emptyText = 'Nothing available.'
 	}: {
 		label: string;
 		name: string;
 		options: Option[];
 		selected: string[];
 		emptyText?: string;
-		onchange?: () => void;
 	} = $props();
 
 	let open = $state(false);
@@ -27,7 +25,6 @@
 
 	function toggle(id: string) {
 		selected = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id];
-		onchange?.();
 	}
 
 	function onWindowClick(e: MouseEvent) {

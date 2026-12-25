@@ -5,11 +5,10 @@
 	import { trackChanges } from '#lib/unsavedChanges.js';
 	import AdminHeading from '#lib/components/admin/AdminHeading.svelte';
 	import FormRow from '#lib/components/admin/FormRow.svelte';
-	import FormStatus from '#lib/components/admin/FormStatus.svelte';
-	import SubmitButton from '#lib/components/admin/SubmitButton.svelte';
+	import SaveBar from '#lib/components/admin/SaveBar.svelte';
 	import ImageUploadField from '#lib/components/admin/ImageUploadField.svelte';
 	import FeaturedPicker from '#lib/components/admin/FeaturedPicker.svelte';
-	import HeadlineForm from '#lib/components/admin/HeadlineForm.svelte';
+	import HeadlineFields from '#lib/components/admin/HeadlineFields.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -23,33 +22,26 @@
 	let featuredWorks = $state(untrack(() => [...data.home.featuredWorks]));
 
 	const saveForm = pendingForm({ reset: false });
-	let showSaved = $derived(!!form?.success);
-
-	function clearSaved() {
-		showSaved = false;
-	}
 </script>
 
 <AdminHeading title="Home Page">
 	Edit the headline, photo, name, tagline, and intro text shown on the homepage.
 </AdminHeading>
 
-<HeadlineForm
-	headline={data.headline}
-	saved={!!form?.headlineSuccess}
-	headlineLabel="Homepage Greeting"
-	headlinePlaceholder="Hi, I'm"
-	hint="Shown before your name on the homepage."
-	oninput={clearSaved}
-/>
-
 <form
 	method="POST"
 	action="?/save"
-	class="mt-6 space-y-5"
+	class="mt-4 space-y-5"
 	use:enhance={saveForm.submit}
 	use:trackChanges
 >
+	<HeadlineFields
+		headline={data.headline}
+		headlineLabel="Homepage Greeting"
+		headlinePlaceholder="Hi, I'm"
+		hint="Shown before your name on the homepage."
+	/>
+
 	<FormRow
 		id="name"
 		label="Name"
@@ -59,7 +51,6 @@
 			id="name"
 			name="name"
 			bind:value={name}
-			oninput={clearSaved}
 			required
 			aria-describedby="name-hint"
 			class="input"
@@ -67,7 +58,7 @@
 	</FormRow>
 
 	<FormRow id="tagline" label="Tagline">
-		<input id="tagline" name="tagline" bind:value={tagline} oninput={clearSaved} class="input" />
+		<input id="tagline" name="tagline" bind:value={tagline} class="input" />
 	</FormRow>
 
 	<FormRow hint="Leave empty to show no photo.">
@@ -77,7 +68,6 @@
 			label="Photo"
 			placeholder="/profile.jpg (put the file in static/, or upload below) or a full URL"
 			bind:value={photoSrc}
-			onchange={clearSaved}
 		/>
 	</FormRow>
 
@@ -86,7 +76,6 @@
 			id="introParagraphs"
 			name="introParagraphs"
 			bind:value={introParagraphs}
-			oninput={clearSaved}
 			rows="8"
 			class="input font-mono text-base"></textarea>
 	</FormRow>
@@ -101,7 +90,6 @@
 			note: p.draft ? ' (draft)' : ''
 		}))}
 		bind:selected={featuredPosts}
-		onchange={clearSaved}
 		emptyText="No posts yet."
 	/>
 
@@ -110,12 +98,8 @@
 		name="featuredWorks"
 		options={data.works.map((w) => ({ id: w.id, title: w.title, image: w.image }))}
 		bind:selected={featuredWorks}
-		onchange={clearSaved}
 		emptyText="No works yet."
 	/>
 
-	<div class="flex flex-wrap items-center gap-3">
-		<SubmitButton pending={saveForm.pending} />
-		<FormStatus error={form?.error} saved={showSaved} />
-	</div>
+	<SaveBar pending={saveForm.pending} error={form?.error} saved={form?.success} />
 </form>

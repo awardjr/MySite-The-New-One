@@ -4,7 +4,6 @@ import {
 	getHeadlineForPage,
 	type WorkItem
 } from '#lib/server/content.js';
-import { saveHeadlineAction } from '#lib/server/headlineAction.js';
 import { saveListAction } from '#lib/server/listAction.js';
 import { z } from 'zod';
 import { fields } from '#lib/server/forms.js';
@@ -15,8 +14,8 @@ export const load: PageServerLoad = () => {
 };
 
 export const actions: Actions = {
-	saveHeadline: saveHeadlineAction('works'),
 	save: saveListAction('items', {
+		page: 'works',
 		row: z.object({
 			id: fields.text,
 			title: fields.text,

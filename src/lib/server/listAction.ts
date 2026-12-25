@@ -1,8 +1,10 @@
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import type { z } from 'zod';
+import { saveSubmittedHeadline } from './headlineAction';
 import { readJsonRows, text } from './forms';
 
 interface ListActionOptions<T> {
+	page: string;
 	row: z.ZodType<T>;
 	keep: (item: T) => unknown;
 	skipReason: string;
@@ -14,10 +16,11 @@ const count = (total: number, noun: string) => `${total} ${noun}${total === 1 ? 
 
 export function saveListAction<T>(
 	field: string,
-	{ row, keep, skipReason, linkField, save }: ListActionOptions<T>
+	{ page, row, keep, skipReason, linkField, save }: ListActionOptions<T>
 ) {
 	return async ({ request }: RequestEvent) => {
-		const rows = readJsonRows(await request.formData(), field);
+		const formData = await request.formData();
+		const rows = readJsonRows(formData, field);
 		if (!rows) {
 			return fail(400, { error: 'Could not read submitted data.' });
 		}
@@ -25,6 +28,7 @@ export function saveListAction<T>(
 		const items = rows.map((submitted) => row.parse(submitted));
 		const kept = items.filter(keep);
 		save(kept);
+		saveSubmittedHeadline(page, formData);
 
 		const skipped = rows.length - kept.length;
 		const removedLinks = linkField

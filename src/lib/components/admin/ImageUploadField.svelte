@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import FormRow from './FormRow.svelte';
 	import { UPLOAD_IMAGE_TYPES } from '#lib/imageTypes.js';
 	import { uploadImage } from '#lib/uploadImage.js';
@@ -8,19 +9,18 @@
 		label = 'Image',
 		placeholder = '/uploads/my-image.jpg (uploaded) or a full URL',
 		id,
-		name,
-		onchange
+		name
 	}: {
 		value: string;
 		label?: string | null;
 		placeholder?: string;
 		id?: string;
 		name?: string;
-		onchange?: () => void;
 	} = $props();
 
 	let uploading = $state(false);
 	let error = $state('');
+	let urlInput: HTMLInputElement | undefined = $state();
 	let fileInput: HTMLInputElement | undefined = $state();
 
 	async function handleFileChange(event: Event) {
@@ -32,7 +32,8 @@
 		error = '';
 		try {
 			value = await uploadImage(file);
-			onchange?.();
+			await tick();
+			urlInput?.dispatchEvent(new Event('change', { bubbles: true }));
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Upload failed.';
 		} finally {
@@ -44,10 +45,10 @@
 
 <FormRow {id} {label}>
 	<input
+		bind:this={urlInput}
 		{id}
 		{name}
 		bind:value
-		oninput={() => onchange?.()}
 		{placeholder}
 		aria-label={label ? undefined : 'Image URL or path'}
 		class="input text-base"

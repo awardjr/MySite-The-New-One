@@ -357,19 +357,33 @@ describe('admin list editors', () => {
 	});
 });
 
-describe('page headline forms', () => {
-	it('saves a trimmed headline and subtitle for its own page, with no subtitle on the home page', async () => {
-		const result = await submit(adminWorks.actions.saveHeadline, {
-			fields: { headline: ' Works ', subtitle: ' Made things ' }
+describe('page headlines', () => {
+	it('are saved, trimmed, together with the rest of their page', async () => {
+		await submit(adminWorks.actions.save, {
+			fields: { headline: ' Works ', subtitle: ' Made things ', items: json([{ title: 'Game' }]) }
 		});
-		await submit(adminHome.actions.saveHeadline, {
-			fields: { headline: 'Hello', subtitle: 'Ignored' }
-		});
+		await submit(adminHome.actions.save, { fields: { headline: 'Hello', name: 'Me' } });
+		const blog = await submit(adminBlog.actions.saveHeadline, { fields: { headline: 'Writing' } });
 
-		expect(result.data).toEqual({ headlineSuccess: true });
+		expect(blog.data).toEqual({ headlineSuccess: true });
+		expect(readContent().works[0].title).toBe('Game');
+		expect(readContent().home.name).toBe('Me');
 		expect(getHeadlineForPage('works')).toEqual({ headline: 'Works', subtitle: 'Made things' });
 		expect(getHeadlineForPage('home')).toEqual({ headline: 'Hello', subtitle: '' });
+		expect(getHeadlineForPage('blog')).toEqual({ headline: 'Writing', subtitle: '' });
 		expect(getHeadlineForPage('press')).toEqual({ headline: '', subtitle: '' });
+	});
+
+	it('are left alone when the page is rejected or no headline was sent', async () => {
+		saveHeadlineForPage('works', 'Kept', 'Too');
+		saveHeadlineForPage('home', 'Kept', '');
+
+		await submit(adminWorks.actions.save, { fields: { headline: 'New', items: 'not json' } });
+		await submit(adminWorks.actions.save, { fields: { items: '[]' } });
+		await submit(adminHome.actions.save, { fields: { headline: 'New', name: ' ' } });
+
+		expect(getHeadlineForPage('works')).toEqual({ headline: 'Kept', subtitle: 'Too' });
+		expect(getHeadlineForPage('home')).toEqual({ headline: 'Kept', subtitle: '' });
 	});
 });
 

@@ -21,6 +21,7 @@
 
 :root {
 	--font-sans: 'Raleway Variable', sans-serif;
+	--save-bar-height: 4.125rem;
 	color-scheme: light;
 	scrollbar-color: var(--theme-menu-border) var(--theme-header);
 
@@ -39,6 +40,10 @@
 			box-shadow: var(--theme-card-shadow);
 		}
 	}
+}
+
+:root:has([data-save-bar]) {
+	scroll-padding-bottom: calc(var(--save-bar-height) + 1rem);
 }
 
 :root:has(dialog[open]) {

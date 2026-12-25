@@ -2,15 +2,14 @@ import type { RequestEvent } from '@sveltejs/kit';
 import { saveHeadlineForPage } from './content';
 import { text } from './forms';
 
-export function saveHeadlineAction(page: string, options: { subtitle?: boolean } = {}) {
-	const { subtitle: hasSubtitle = true } = options;
+export function saveSubmittedHeadline(page: string, formData: FormData): void {
+	if (!formData.has('headline')) return;
+	saveHeadlineForPage(page, text(formData.get('headline')), text(formData.get('subtitle')));
+}
+
+export function saveHeadlineAction(page: string) {
 	return async ({ request }: RequestEvent): Promise<{ headlineSuccess: true }> => {
-		const formData = await request.formData();
-		const headline = text(formData.get('headline'));
-		const subtitle = hasSubtitle ? text(formData.get('subtitle')) : '';
-
-		saveHeadlineForPage(page, headline, subtitle);
-
+		saveSubmittedHeadline(page, await request.formData());
 		return { headlineSuccess: true };
 	};
 }

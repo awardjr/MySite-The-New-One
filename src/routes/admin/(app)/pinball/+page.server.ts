@@ -5,7 +5,6 @@ import {
 	type PinballMachine,
 	type ModeScore
 } from '#lib/server/content.js';
-import { saveHeadlineAction } from '#lib/server/headlineAction.js';
 import { saveListAction } from '#lib/server/listAction.js';
 import { z } from 'zod';
 import { fields } from '#lib/server/forms.js';
@@ -20,8 +19,8 @@ const modeScore = z
 	.catch({ mode: '', score: '' }) satisfies z.ZodType<ModeScore>;
 
 export const actions: Actions = {
-	saveHeadline: saveHeadlineAction('pinball'),
 	save: saveListAction('machines', {
+		page: 'pinball',
 		row: z.object({
 			name: fields.text,
 			image: fields.text,

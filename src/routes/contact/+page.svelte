@@ -37,7 +37,7 @@
 					<span class="min-w-0">
 						<span class="block font-medium">{link.label}</span>
 						{#if link.description}
-							<span class="block text-base text-card-copy group-hover:text-white lg:sr-only">
+							<span class="block text-card-copy group-hover:text-white lg:sr-only">
 								{link.description}
 							</span>
 						{/if}
@@ -57,7 +57,7 @@
 						aria-hidden="true"
 						class="hidden items-center rounded-md bg-(--link-color) px-4 py-2 text-white shadow-md lg:flex"
 					>
-						<p class="min-w-0 text-base leading-snug wrap-anywhere">{link.description}</p>
+						<p class="min-w-0 leading-snug wrap-anywhere">{link.description}</p>
 					</div>
 				{/if}
 			</div>

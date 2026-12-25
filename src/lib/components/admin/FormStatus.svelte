@@ -12,18 +12,16 @@
 		large?: boolean;
 		class?: string;
 	} = $props();
-
-	let size = $derived(['text-base', large && 'font-medium']);
 </script>
 
 {#if error}
-	<p role="alert" class={[size, 'text-error', className]}>{error}</p>
+	<p role="alert" class={[large && 'font-medium', 'text-error', className]}>{error}</p>
 {:else if saved}
 	<p
 		role="status"
 		in:fade={{ duration: 200 }}
 		out:fade={{ duration: 200 }}
-		class={[size, 'text-success', className]}
+		class={[large && 'font-medium', 'text-success', className]}
 	>
 		{saved === true ? 'Saved.' : saved}
 	</p>

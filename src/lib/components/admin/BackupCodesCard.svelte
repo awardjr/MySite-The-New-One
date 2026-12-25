@@ -18,11 +18,11 @@
 
 <div class="card p-5 {className}">
 	<div class="flex items-center justify-between">
-		<span class="text-base font-bold uppercase tracking-wider text-card-meta">Backup Codes</span>
+		<span class="font-bold uppercase tracking-wider text-card-meta">Backup Codes</span>
 		<button
 			type="button"
 			onclick={copyCodes}
-			class="text-base font-semibold text-card-action hover:text-card-heading transition-colors"
+			class="font-semibold text-card-action hover:text-card-heading transition-colors"
 		>
 			<span aria-live="polite">{copied ? 'Copied!' : 'Copy codes'}</span>
 		</button>
@@ -32,7 +32,7 @@
 			<li class="selection:bg-nav-active">{code}</li>
 		{/each}
 	</ul>
-	<p class="mt-3 text-base text-card-copy">
+	<p class="mt-3 text-card-copy">
 		Save these somewhere safe now. They won't be shown again. Each one signs you in once if you lose
 		your authenticator, and they replace any codes you had before.
 	</p>

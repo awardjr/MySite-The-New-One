@@ -14,6 +14,6 @@
 		<h2 class="text-xl font-bold text-heading sm:text-2xl">{title}</h2>
 		{@render badge?.()}
 	</div>
-	<p class="mt-1.5 text-base text-muted">{@render description()}</p>
+	<p class="mt-1.5 text-muted">{@render description()}</p>
 	{@render children()}
 </section>

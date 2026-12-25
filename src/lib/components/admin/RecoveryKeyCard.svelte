@@ -30,11 +30,11 @@
 
 <div class="card p-5 {className}">
 	<div class="flex items-center justify-between">
-		<span class="text-base font-bold uppercase tracking-wider text-card-meta">{title}</span>
+		<span class="font-bold uppercase tracking-wider text-card-meta">{title}</span>
 		<button
 			type="button"
 			onclick={copyRecoveryKey}
-			class="text-base font-semibold text-card-action hover:text-card-heading transition-colors"
+			class="font-semibold text-card-action hover:text-card-heading transition-colors"
 		>
 			<span aria-live="polite">{copied ? 'Copied!' : 'Copy code'}</span>
 		</button>
@@ -45,6 +45,6 @@
 		{recoveryKey}
 	</p>
 	{#if children}
-		<p class="mt-3 text-base text-card-copy">{@render children()}</p>
+		<p class="mt-3 text-card-copy">{@render children()}</p>
 	{/if}
 </div>

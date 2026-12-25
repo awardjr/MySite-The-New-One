@@ -65,7 +65,7 @@
 	body: string,
 	meta?: string
 )}
-	<a {href} class="group card card-interactive flex flex-col overflow-hidden">
+	<a {href} class="card card-interactive flex flex-col overflow-hidden">
 		{#if image}
 			<CardImage src={image} sizes="(min-width: 1024px) 478px, (min-width: 640px) 50vw, 100vw" />
 		{/if}
@@ -74,7 +74,7 @@
 				<p class="mb-1 card-header">{meta}</p>
 			{/if}
 			<h3 class="line-clamp-2 text-lg font-semibold text-card-heading">{title}</h3>
-			<p class="mt-2 line-clamp-3 text-base text-card-copy">{body}</p>
+			<p class="mt-2 line-clamp-3 text-card-copy">{body}</p>
 		</div>
 	</a>
 {/snippet}

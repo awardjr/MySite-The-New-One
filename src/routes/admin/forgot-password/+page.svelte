@@ -26,7 +26,7 @@
 
 <section class="mx-auto flex max-w-md flex-col justify-center py-16">
 	<h1 class="text-2xl font-bold tracking-tight text-heading">Reset Password</h1>
-	<p class="mt-1 text-base text-muted">Choose how you would like to reset your admin password.</p>
+	<p class="mt-1 text-muted">Choose how you would like to reset your admin password.</p>
 
 	<div class="mt-6 grid grid-cols-2 gap-2 rounded-lg border border-card-border bg-page p-1">
 		{#each tabs as tab (tab.id)}
@@ -34,7 +34,7 @@
 				type="button"
 				aria-pressed={activeTab === tab.id}
 				onclick={() => (activeTab = tab.id)}
-				class="rounded-md py-1.5 text-base transition-colors {activeTab === tab.id
+				class="rounded-md py-1.5 transition-colors {activeTab === tab.id
 					? 'bg-card font-semibold text-card-heading shadow-sm'
 					: 'font-medium text-muted hover:text-heading'}"
 			>
@@ -45,15 +45,15 @@
 
 	<div class="mt-6 rounded-xl border border-form-border bg-page p-6 shadow-sm">
 		{#if activeTab === 'link'}
-			<h2 class="text-base font-semibold text-heading">Create a Reset Link</h2>
-			<p class="mt-1 text-base text-muted">
+			<h2 class="font-semibold text-heading">Create a Reset Link</h2>
+			<p class="mt-1 text-muted">
 				Enter your admin username or email address to create a password reset link.
 			</p>
 
 			{#if form?.linkCreated}
 				<div
 					role="status"
-					class="mt-4 rounded-lg border border-form-border bg-page p-4 text-base text-success"
+					class="mt-4 rounded-lg border border-form-border bg-page p-4 text-success"
 				>
 					If the username or email address matches our records, a password reset link has been
 					created.
@@ -82,13 +82,13 @@
 				</form>
 			{/if}
 		{:else}
-			<h2 class="text-base font-semibold text-heading">Reset with Emergency Code</h2>
-			<p class="mt-1 text-base text-muted">
+			<h2 class="font-semibold text-heading">Reset with Emergency Code</h2>
+			<p class="mt-1 text-muted">
 				Enter the 16-character recovery code generated when your account was configured.
 			</p>
 
 			{#if form?.passwordReset && form.newRecoveryKey}
-				<p role="status" class="mt-4 text-base text-success">
+				<p role="status" class="mt-4 text-success">
 					Your password was updated. The recovery code you used no longer works.
 				</p>
 

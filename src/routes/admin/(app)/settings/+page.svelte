@@ -108,7 +108,7 @@
 	<SettingsSection title="Change Password">
 		{#snippet description()}
 			Update the password used to sign in to <code
-				class="rounded bg-code px-1.5 py-0.5 font-mono text-base text-heading">/admin</code
+				class="rounded bg-code px-1.5 py-0.5 font-mono text-heading">/admin</code
 			>.
 		{/snippet}
 
@@ -142,7 +142,7 @@
 	<SettingsSection title="Two-Factor Authentication">
 		{#snippet badge()}
 			<span
-				class="rounded-full bg-badge px-2.5 py-0.5 text-base font-semibold {data.twoFactorEnabled
+				class="rounded-full bg-badge px-2.5 py-0.5 font-semibold {data.twoFactorEnabled
 					? 'text-success'
 					: 'text-badge-text'}"
 			>
@@ -158,7 +158,7 @@
 			{#if form?.backupCodes}
 				<BackupCodesCard codes={form.backupCodes} class="mt-6" />
 			{:else if data.backupCodesLeft === 0}
-				<p class="mt-6 text-base font-medium text-error">
+				<p class="mt-6 font-medium text-error">
 					You have no backup codes left. Generate new ones below so you can still sign in if you
 					lose your authenticator.
 				</p>
@@ -194,16 +194,16 @@
 					class="h-50 w-50 shrink-0 rounded-lg bg-white"
 				/>
 				<div class="space-y-3">
-					<p class="text-base text-copy">
+					<p class="text-copy">
 						1. Scan this QR code with your authenticator app. If you can't scan it, enter this key
 						manually:
 					</p>
 					<p
-						class="rounded-lg bg-code px-3 py-2 font-mono text-base font-semibold tracking-widest break-all text-heading"
+						class="rounded-lg bg-code px-3 py-2 font-mono font-semibold tracking-widest break-all text-heading"
 					>
 						{data.twoFactorSetup.secret}
 					</p>
-					<p class="text-base text-copy">2. Enter the 6-digit code the app shows to finish.</p>
+					<p class="text-copy">2. Enter the 6-digit code the app shows to finish.</p>
 				</div>
 			</div>
 
@@ -318,7 +318,7 @@
 				title="New Emergency Recovery Code"
 				class="my-6"
 			/>
-			<p class="text-base font-medium text-success">
+			<p class="font-medium text-success">
 				New recovery code generated. Save it now: it won't be shown again, and previous recovery
 				codes no longer work.
 			</p>

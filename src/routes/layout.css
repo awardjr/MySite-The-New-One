@@ -89,7 +89,7 @@
 }
 
 @utility input-compact {
-	@apply rounded-lg border border-field-border bg-field px-2 py-1.5 text-base text-field-text;
+	@apply rounded-lg border border-field-border bg-field px-2 py-1.5 text-field-text;
 }
 
 @utility input-auth {
@@ -97,7 +97,7 @@
 }
 
 @utility input-lg {
-	@apply w-full rounded-lg border border-field-border bg-field px-4 py-2.5 text-base text-field-text;
+	@apply w-full rounded-lg border border-field-border bg-field px-4 py-2.5 text-field-text;
 }
 
 @utility btn-primary {
@@ -105,29 +105,29 @@
 }
 
 @utility btn-primary-lg {
-	@apply rounded-lg bg-primary px-5 py-2.5 text-base font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:opacity-60;
+	@apply rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:opacity-60;
 }
 
 @utility btn-secondary-lg {
-	@apply rounded-lg border border-field-border bg-field px-5 py-2.5 text-base font-semibold text-field-label transition-colors hover:bg-secondary-hover hover:text-heading disabled:opacity-60;
+	@apply rounded-lg border border-field-border bg-field px-5 py-2.5 font-semibold text-field-label transition-colors hover:bg-secondary-hover hover:text-heading disabled:opacity-60;
 }
 
 @utility btn-secondary {
-	@apply rounded-lg border border-field-border px-4 py-2 text-base transition-colors hover:bg-secondary-hover;
+	@apply rounded-lg border border-field-border px-4 py-2 transition-colors hover:bg-secondary-hover;
 }
 
 @utility btn-remove {
-	@apply rounded-lg border border-field-border px-3 py-1.5 text-base text-danger-text transition-colors hover:bg-danger-hover disabled:opacity-60;
+	@apply rounded-lg border border-field-border px-3 py-1.5 text-danger-text transition-colors hover:bg-danger-hover disabled:opacity-60;
 }
 
 @utility card-header {
-	@apply text-base font-semibold tracking-wider text-card-meta uppercase;
+	@apply font-semibold tracking-wider text-card-meta uppercase;
 }
 
 @utility link-subtle {
-	@apply text-base text-muted transition-colors hover:text-heading hover:underline;
+	@apply text-muted transition-colors hover:text-heading hover:underline;
 }
 
 @utility btn-add {
-	@apply rounded-lg border border-dashed border-field-border px-4 py-2 text-base text-form-muted transition-colors hover:bg-secondary-hover;
+	@apply rounded-lg border border-dashed border-field-border px-4 py-2 text-form-muted transition-colors hover:bg-secondary-hover;
 }

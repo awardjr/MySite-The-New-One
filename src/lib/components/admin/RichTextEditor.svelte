@@ -518,7 +518,7 @@
 					{#each tableTools as tool (tool.label)}
 						<button
 							type="button"
-							class="tool text-base"
+							class="tool"
 							aria-pressed={tool.active ? tool.active(current.editor) : undefined}
 							disabled={tool.disabled?.(current.editor)}
 							onclick={() => current && tool.run(current.editor)}
@@ -529,7 +529,7 @@
 				{:else if current.editor.isActive('image')}
 					<button
 						type="button"
-						class="tool text-base"
+						class="tool"
 						aria-pressed={panel === 'alt'}
 						onclick={() => togglePanel('alt')}
 					>
@@ -538,7 +538,7 @@
 				{:else}
 					<button
 						type="button"
-						class="tool text-base"
+						class="tool"
 						aria-pressed={panel === 'html'}
 						onclick={() => togglePanel('html')}
 					>
@@ -549,9 +549,7 @@
 		{/if}
 
 		{#if current && panel}
-			<div
-				class="flex flex-wrap items-center gap-2 border-b border-field-border px-3 py-2 text-base"
-			>
+			<div class="flex flex-wrap items-center gap-2 border-b border-field-border px-3 py-2">
 				{#if panel === 'link'}
 					<input
 						{@attach focusOnMount}
@@ -606,7 +604,7 @@
 					<textarea
 						{@attach focusOnMount}
 						bind:value={embedHtml}
-						class="input-compact min-h-32 w-full font-mono text-base"
+						class="input-compact min-h-32 w-full font-mono"
 						aria-label="HTML to embed"
 						placeholder="Paste the embed code from YouTube, X, Bluesky, Instagram, a map, a form…"
 						spellcheck="false"
@@ -614,7 +612,7 @@
 					<button type="button" class="panel-button" onclick={applyHtmlEmbed}>
 						{current.editor.isActive('htmlEmbed') ? 'Save' : 'Insert'}
 					</button>
-					<span class="text-base text-form-hint">
+					<span class="text-form-hint">
 						Ctrl+Enter to {current.editor.isActive('htmlEmbed') ? 'save' : 'insert'}. Scripts run on
 						the published post, not in the editor.
 					</span>
@@ -631,7 +629,7 @@
 				{/if}
 				<button type="button" class="panel-button" onclick={closePanel}>Cancel</button>
 				{#if panelError}
-					<p role="alert" class="w-full text-base text-error">{panelError}</p>
+					<p role="alert" class="w-full text-error">{panelError}</p>
 				{/if}
 			</div>
 		{/if}
@@ -643,7 +641,7 @@
 		</div>
 
 		<div
-			class="flex flex-wrap justify-end gap-4 border-t border-field-border px-3 py-1.5 text-base text-form-hint"
+			class="flex flex-wrap justify-end gap-4 border-t border-field-border px-3 py-1.5 text-form-hint"
 		>
 			{#if uploadError}
 				<span role="alert" class="mr-auto text-error">{uploadError}</span>

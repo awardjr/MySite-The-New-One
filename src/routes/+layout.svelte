@@ -32,7 +32,7 @@
 		<main
 			id="content"
 			tabindex="-1"
-			class="mx-auto w-full max-w-5xl scroll-mt-16 px-4 py-8 outline-none sm:px-6"
+			class="mx-auto max-w-5xl scroll-mt-16 px-4 py-8 outline-none sm:px-6"
 		>
 			<div class="grid grid-cols-1">
 				{#key page.url.pathname}

@@ -21,7 +21,7 @@
 	aria-label="Expanded image"
 	onclose={closeLightbox}
 	onclick={closeUnlessImage}
-	class="fixed inset-0 z-100 m-0 h-dvh max-h-none w-dvw max-w-none items-center justify-center bg-overlay p-4 open:flex"
+	class="h-dvh max-h-none w-dvw max-w-none items-center justify-center bg-overlay p-4 open:flex"
 >
 	<button
 		type="button"
@@ -34,7 +34,7 @@
 		<img
 			src={lightbox.src}
 			alt={lightbox.alt}
-			class="max-h-[90vh] max-w-full rounded-lg object-contain shadow-2xl"
+			class="max-h-[90vh] rounded-lg object-contain shadow-2xl"
 		/>
 	{/if}
 </dialog>

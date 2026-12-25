@@ -30,7 +30,7 @@
 	<h2 class={['text-xl font-bold text-card-heading sm:text-2xl', leaveRoomForIcon && 'pr-8']}>
 		{item.title}
 	</h2>
-	<p class="mt-3 text-base leading-relaxed text-card-copy">
+	<p class="mt-3 leading-relaxed text-card-copy">
 		{item.summary}
 	</p>
 {/snippet}

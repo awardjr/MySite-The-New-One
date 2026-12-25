@@ -45,7 +45,7 @@
 <svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
 <div class="space-y-1" bind:this={root} onfocusout={onFocusOut}>
-	<span id="{name}-label" class="text-base font-medium text-field-label">{label}</span>
+	<span id="{name}-label" class="font-medium text-field-label">{label}</span>
 	{#each selected as id (id)}
 		<input type="hidden" {name} value={id} />
 	{/each}
@@ -58,7 +58,7 @@
 			aria-expanded={open}
 			aria-controls="{name}-options"
 			onclick={() => (open = !open)}
-			class="flex w-full items-center justify-between rounded-lg border border-field-border bg-field px-3 py-2 text-left text-base text-field-text"
+			class="flex w-full items-center justify-between rounded-lg border border-field-border bg-field px-3 py-2 text-left text-field-text"
 		>
 			<span id="{name}-count">{selected.length ? `${selected.length} selected` : 'Select…'}</span>
 			<span aria-hidden="true">▾</span>
@@ -73,7 +73,7 @@
 				{#each options as option (option.id)}
 					<li>
 						<label
-							class="flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-base text-card-heading hover:bg-card-hover"
+							class="flex cursor-pointer items-center gap-3 px-3 py-2 text-card-heading hover:bg-card-hover"
 						>
 							<input
 								type="checkbox"
@@ -89,7 +89,7 @@
 						</label>
 					</li>
 				{:else}
-					<li class="px-3 py-2 text-base text-card-copy">{emptyText}</li>
+					<li class="px-3 py-2 text-card-copy">{emptyText}</li>
 				{/each}
 			</ul>
 		{/if}
@@ -98,9 +98,7 @@
 	{#if chosen.length}
 		<ul class="flex flex-wrap gap-2 pt-1">
 			{#each chosen as option (option.id)}
-				<li
-					class="flex items-center gap-2 rounded-lg bg-badge py-1 pl-1 pr-2 text-base text-badge-text"
-				>
+				<li class="flex items-center gap-2 rounded-lg bg-badge py-1 pl-1 pr-2 text-badge-text">
 					{#if option.image}
 						<img src={option.image} alt="" class="h-6 w-8 rounded object-cover" />
 					{/if}

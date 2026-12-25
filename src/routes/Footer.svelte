@@ -16,6 +16,5 @@
 		<a href={resolve('licenses')} class="transition-colors hover:text-heading hover:underline">
 			Licenses
 		</a>
-
 	</div>
 </footer>

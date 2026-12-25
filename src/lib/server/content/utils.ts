@@ -1,14 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
 
-export function parseJsonArray<T>(raw: string): T[] {
-	try {
-		const parsed: unknown = JSON.parse(raw);
-		return Array.isArray(parsed) ? (parsed as T[]) : [];
-	} catch {
-		return [];
-	}
-}
-
 const CSS_LENGTH = /^\d+(\.\d+)?(px|em|rem|%)$/;
 const CSS_TEXT_ALIGN = /^(left|right|center|justify)$/;
 

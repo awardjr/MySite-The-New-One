@@ -1,6 +1,5 @@
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import {
-	isAdminConfigured,
 	LOCKED_MESSAGE,
 	loginAttempts,
 	signInWithPassword,
@@ -17,12 +16,9 @@ function safeRedirectTarget(url: URL): string {
 	return isAdminPath && !target.includes('\\') ? target : '/admin';
 }
 
-export const load: PageServerLoad = async ({ locals, url, cookies }) => {
+export const load: PageServerLoad = ({ locals, url, cookies }) => {
 	if (locals.isAdmin) {
 		redirect(303, safeRedirectTarget(url));
-	}
-	if (!(await isAdminConfigured())) {
-		redirect(303, '/admin/setup');
 	}
 	return {
 		twoFactor: cookies.get(twoFactorCookie.name) !== undefined,
@@ -94,10 +90,6 @@ async function submitPassword(event: RequestEvent, username: string, password: s
 
 export const actions: Actions = {
 	default: async (event) => {
-		if (!(await isAdminConfigured())) {
-			redirect(303, '/admin/setup');
-		}
-
 		const formData = await event.request.formData();
 		if (formData.has('cancel')) {
 			forgetChallenge(event);

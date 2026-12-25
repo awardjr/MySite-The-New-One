@@ -73,24 +73,6 @@ describe('readContent', () => {
 			pageHeadlines: []
 		});
 	});
-
-	it('falls back to empty lists when stored JSON is corrupt', () => {
-		updateSection('home', { ...emptyHome, introParagraphs: ['Hello'] });
-		updateSection('works', [work('W')]);
-		updateSection('pinball', [{ name: 'M', image: '', highScore: '', modeScores: [] }]);
-		testDb.exec(`
-			UPDATE home SET intro_paragraphs = 'corrupt', featured_posts = '{}';
-			UPDATE works SET platforms = 'corrupt';
-			UPDATE pinball_machines SET mode_scores = '"text"';
-		`);
-		saveHeadlineForPage('any', '', '');
-
-		const content = readContent();
-		expect(content.home.introParagraphs).toEqual([]);
-		expect(content.home.featuredPosts).toEqual([]);
-		expect(content.works[0].platforms).toEqual([]);
-		expect(content.pinball[0].modeScores).toEqual([]);
-	});
 });
 
 describe('content cache', () => {
@@ -138,8 +120,8 @@ describe('updateSection', () => {
 			}
 		];
 		const posts = [
-			{ ...post('draft-post'), image: '/i.png', preview: 'p', draft: true },
-			{ ...post('live-post'), draft: false }
+			{ ...post('live-post'), draft: false },
+			{ ...post('draft-post'), image: '/i.png', preview: 'p', draft: true }
 		];
 		const workItem = {
 			title: 'W',
@@ -153,7 +135,7 @@ describe('updateSection', () => {
 		updateSection('contact', links);
 		updateSection('press', items);
 		updateSection('pinball', machines);
-		for (const blogPost of posts) createPost(blogPost);
+		for (const blogPost of posts.toReversed()) createPost(blogPost);
 		updateSection('works', [{ id: '', ...workItem }]);
 
 		const content = readContent();
@@ -198,21 +180,14 @@ describe('updateSection', () => {
 		expect(readContent().press.map((item) => item.title)).toEqual(['Kept']);
 	});
 
-	it('keeps work ids stable and gives new, duplicate or invalid rows fresh ids', () => {
+	it('keeps work ids stable and gives new rows fresh ids', () => {
 		updateSection('works', [work('A'), work('B')]);
 		const [a, b] = readContent().works;
-		const invalid = ['abc', '0', '-3', '1.5', 'Infinity'];
 
-		updateSection('works', [
-			work('New'),
-			work('B renamed', b.id),
-			work('A', a.id),
-			work('Dup', a.id),
-			...invalid.map((id) => work('Invalid', id))
-		]);
+		updateSection('works', [work('New'), work('B renamed', b.id), work('A', a.id)]);
 
 		const items = readContent().works;
-		expect(items.slice(0, 4).map((item) => item.title)).toEqual(['New', 'B renamed', 'A', 'Dup']);
+		expect(items.map((item) => item.title)).toEqual(['New', 'B renamed', 'A']);
 		expect(items[1].id).toBe(b.id);
 		expect(items[2].id).toBe(a.id);
 		expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
@@ -235,14 +210,14 @@ describe('page headlines', () => {
 });
 
 describe('blog posts', () => {
-	it('updates one post in place, keeping its id, position and the other posts', () => {
+	it('updates one post in place, keeping its id, order and the other posts', () => {
 		createPost(post('first'));
 		createPost(post('second'));
 		const idBefore = postId('first');
 
 		expect(updatePost('first', { ...fields('Renamed'), draft: true })).toBe(true);
 
-		const [first, second] = readContent().blog;
+		const [second, first] = readContent().blog;
 		expect(first).toMatchObject({ slug: 'first', title: 'Renamed', draft: true });
 		expect(second).toMatchObject({ slug: 'second', title: 'second', draft: false });
 		expect(postId('first')).toBe(idBefore);

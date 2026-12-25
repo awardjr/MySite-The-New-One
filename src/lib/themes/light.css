@@ -24,10 +24,8 @@
 
 	--theme-card-border: var(--color-gray-300);
 	--theme-card: var(--color-white);
-	--theme-card-border-hover: var(--color-gray-400);
 	--theme-card-hover: var(--color-gray-50);
 	--theme-card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 3px 10px -2px rgb(0 0 0 / 0.1);
-	--theme-card-shadow-hover: 0 2px 4px 0 rgb(0 0 0 / 0.05), 0 14px 28px -8px rgb(0 0 0 / 0.18);
 	--theme-card-heading: var(--color-gray-950);
 	--theme-card-copy: var(--color-gray-700);
 	--theme-card-meta: var(--color-gray-600);

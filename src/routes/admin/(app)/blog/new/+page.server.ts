@@ -11,7 +11,7 @@ export const actions: Actions = {
 	default: async ({ request }) => {
 		const formData = await request.formData();
 		const fields = readPostFields(formData);
-		const slugInput = text(formData.get('slug'));
+		const slugInput = text(formData, 'slug');
 		const invalid = (message: string) => fail(400, { error: message, slug: slugInput, ...fields });
 
 		if (!fields.title) {

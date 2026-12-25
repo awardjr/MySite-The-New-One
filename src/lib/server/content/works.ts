@@ -1,5 +1,4 @@
 import { db } from '../db';
-import { parseJsonArray } from './utils';
 
 export type WorkItem = {
 	id: string;
@@ -22,19 +21,14 @@ const insertWorkItemStmt = db.prepare(
 
 export function getWorks(): WorkItem[] {
 	const rows = getWorkItemsStmt.all() as WorkItemRow[];
-	return rows.map((row) => ({ ...row, platforms: parseJsonArray<string>(row.platforms) }));
+	return rows.map((row) => ({ ...row, platforms: JSON.parse(row.platforms) as string[] }));
 }
 
 export function setWorks(items: WorkItem[]): void {
 	deleteWorkItemsStmt.run();
-	const used = new Set<number>();
 	items.forEach((item, i) => {
-		const submitted = Number(item.id);
-		const id =
-			Number.isInteger(submitted) && submitted > 0 && !used.has(submitted) ? submitted : null;
-		if (id !== null) used.add(id);
 		insertWorkItemStmt.run(
-			id,
+			Number(item.id) || null,
 			item.title,
 			item.description,
 			item.image,

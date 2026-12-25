@@ -9,7 +9,7 @@ export type PressItem = {
 };
 
 const getPressItemsStmt = db.prepare(
-	'SELECT outlet, title, summary, href, date FROM press ORDER BY sort_order, id'
+	'SELECT outlet, title, summary, href, date FROM press ORDER BY date DESC, sort_order'
 );
 const deletePressItemsStmt = db.prepare('DELETE FROM press WHERE id IS NOT NULL');
 const insertPressItemStmt = db.prepare(

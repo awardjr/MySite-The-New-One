@@ -1,23 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import { readContent, updateSection, getHeadlineForPage } from '#lib/server/content.js';
 import { saveSubmittedHeadline } from '#lib/server/headlineAction.js';
-import { z } from 'zod';
-import { fields, firstIssue } from '#lib/server/forms.js';
+import { raw, text } from '#lib/server/forms.js';
 import type { Actions, PageServerLoad } from './$types';
-
-const homeForm = z.object({
-	name: fields.text.pipe(z.string().min(1, 'Name is required.')),
-	tagline: fields.text,
-	photoSrc: fields.text,
-	introParagraphs: fields.raw.transform((value) =>
-		value
-			.split(/\n\s*\n/)
-			.map((paragraph) => paragraph.trim())
-			.filter(Boolean)
-	),
-	featuredPosts: z.array(fields.raw),
-	featuredWorks: z.array(fields.raw)
-});
 
 export const load: PageServerLoad = () => {
 	const { home, blog, works } = readContent();
@@ -38,20 +23,23 @@ export const load: PageServerLoad = () => {
 export const actions: Actions = {
 	save: async ({ request }) => {
 		const formData = await request.formData();
-		const submitted = homeForm.safeParse({
-			name: formData.get('name'),
-			tagline: formData.get('tagline'),
-			photoSrc: formData.get('photoSrc'),
-			introParagraphs: formData.get('introParagraphs'),
-			featuredPosts: formData.getAll('featuredPosts'),
-			featuredWorks: formData.getAll('featuredWorks')
-		});
+		const name = text(formData, 'name');
 
-		if (!submitted.success) {
-			return fail(400, { error: firstIssue(submitted.error) });
+		if (!name) {
+			return fail(400, { error: 'Name is required.' });
 		}
 
-		updateSection('home', submitted.data);
+		updateSection('home', {
+			name,
+			tagline: text(formData, 'tagline'),
+			photoSrc: text(formData, 'photoSrc'),
+			introParagraphs: raw(formData, 'introParagraphs')
+				.split(/\n\s*\n/)
+				.map((paragraph) => paragraph.trim())
+				.filter(Boolean),
+			featuredPosts: formData.getAll('featuredPosts').map(String),
+			featuredWorks: formData.getAll('featuredWorks').map(String)
+		});
 		saveSubmittedHeadline('home', formData);
 		return { success: true };
 	}

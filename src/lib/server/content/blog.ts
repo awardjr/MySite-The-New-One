@@ -15,7 +15,7 @@ export type PostFields = Omit<Post, 'slug'>;
 type PostRow = Omit<Post, 'draft'> & { draft: number };
 
 const getBlogPostsStmt = db.prepare(
-	'SELECT slug, title, date, image, preview, content, draft FROM posts ORDER BY sort_order, rowid'
+	'SELECT slug, title, date, image, preview, content, draft FROM posts ORDER BY date DESC, sort_order DESC'
 );
 const appendBlogPostStmt = db.prepare(`
 	INSERT INTO posts (slug, title, date, image, preview, content, draft, sort_order)

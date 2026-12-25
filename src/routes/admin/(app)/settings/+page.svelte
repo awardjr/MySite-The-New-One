@@ -6,7 +6,6 @@
 	import FormStatus from '#lib/components/admin/FormStatus.svelte';
 	import Field from '#lib/components/admin/Field.svelte';
 	import NewPasswordFields from '#lib/components/admin/NewPasswordFields.svelte';
-	import RecoveryKeyCard from '#lib/components/admin/RecoveryKeyCard.svelte';
 	import SubmitButton from '#lib/components/admin/SubmitButton.svelte';
 	import SettingsSection from './SettingsSection.svelte';
 	import type { PageProps } from './$types';
@@ -15,7 +14,6 @@
 
 	const profileForm = pendingForm({ reset: false });
 	const passwordForm = pendingForm({ reset: false });
-	const recoveryForm = pendingForm({ reset: false });
 	const twoFactorForm = pendingForm();
 	const backupCodesForm = pendingForm();
 </script>
@@ -33,22 +31,8 @@
 	/>
 {/snippet}
 
-{#snippet secondFactorCode(id: string, label = 'Authentication or backup code', className = '')}
-	<Field
-		{id}
-		name="code"
-		{label}
-		large
-		required
-		autocomplete="one-time-code"
-		spellcheck="false"
-		maxlength={32}
-		class={['font-mono tracking-widest', className]}
-	/>
-{/snippet}
-
 <AdminHeading title="Settings">
-	Manage your admin profile, credentials, and emergency account recovery options.
+	Manage your admin profile, password, and two-factor authentication.
 </AdminHeading>
 
 <div class="mt-6 space-y-10">
@@ -89,9 +73,6 @@
 					'profileCurrentPassword',
 					'Current password (required to change your profile)'
 				)}
-				{#if data.twoFactorEnabled}
-					{@render secondFactorCode('profileTwoFactorCode')}
-				{/if}
 			</div>
 
 			<div class="flex flex-wrap items-center gap-3">
@@ -171,7 +152,6 @@
 			>
 				<div class="grid gap-5 sm:grid-cols-2">
 					{@render currentPassword('disableTwoFactorPassword')}
-					{@render secondFactorCode('disableTwoFactorCode')}
 				</div>
 
 				<div class="flex flex-wrap items-center gap-3">
@@ -290,7 +270,6 @@
 			>
 				<div class="grid gap-5 sm:grid-cols-2">
 					{@render currentPassword('backupCodesPassword')}
-					{@render secondFactorCode('backupCodesTwoFactorCode')}
 				</div>
 
 				<div class="flex flex-wrap items-center gap-3">
@@ -305,53 +284,4 @@
 			</form>
 		</SettingsSection>
 	{/if}
-
-	<SettingsSection title="Emergency Recovery Code">
-		{#snippet description()}
-			An emergency recovery code lets you reset your password if you forget it. Two-factor
-			authentication still applies when you sign in afterwards.
-		{/snippet}
-
-		{#if form?.recoverySuccess && form.newRecoveryKey}
-			<RecoveryKeyCard
-				recoveryKey={form.newRecoveryKey}
-				title="New Emergency Recovery Code"
-				class="my-6"
-			/>
-			<p class="text-base font-medium text-success">
-				New recovery code generated. Save it now: it won't be shown again, and previous recovery
-				codes no longer work.
-			</p>
-		{/if}
-
-		<form
-			method="POST"
-			action="?/rotateRecoveryKey"
-			class="mt-6 space-y-5"
-			use:enhance={recoveryForm.submit}
-		>
-			{@render currentPassword(
-				'recoveryCurrentPassword',
-				'Current password (required to generate new code)',
-				'max-w-md'
-			)}
-			{#if data.twoFactorEnabled}
-				{@render secondFactorCode(
-					'recoveryTwoFactorCode',
-					'Authentication code (required because two-factor authentication is on)',
-					'max-w-xs'
-				)}
-			{/if}
-
-			<div class="flex flex-wrap items-center gap-3">
-				<SubmitButton
-					pending={recoveryForm.pending}
-					label="Generate New Recovery Code"
-					pendingLabel="Generating…"
-					class="btn-secondary-lg"
-				/>
-				<FormStatus large error={form?.recoveryError} />
-			</div>
-		</form>
-	</SettingsSection>
 </div>

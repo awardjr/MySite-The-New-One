@@ -13,8 +13,8 @@ function requiredSetupToken(): string | null {
 	return process.env.SETUP_TOKEN || null;
 }
 
-export const load: PageServerLoad = async ({ locals, request }) => {
-	if ((await isAdminConfigured()) && request.method !== 'POST') {
+export const load: PageServerLoad = async ({ locals }) => {
+	if (await isAdminConfigured()) {
 		redirect(303, locals.isAdmin ? '/admin' : '/admin/login');
 	}
 	return { setupTokenRequired: requiredSetupToken() !== null };
@@ -27,8 +27,8 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
-		const username = text(formData.get('username'));
-		const email = text(formData.get('email'));
+		const username = text(formData, 'username');
+		const email = text(formData, 'email');
 		const password = raw(formData, 'password');
 		const invalid = (error: string) => fail(400, { username, email, error });
 
@@ -44,11 +44,7 @@ export const actions: Actions = {
 			return invalid(inputError);
 		}
 
-		const recoveryKey = await createAdmin(username, email, password);
-		if (!recoveryKey) {
-			redirect(303, '/admin/login');
-		}
-
-		return { success: true, recoveryKey, username, email };
+		const created = await createAdmin(username, email, password);
+		redirect(303, created ? '/admin' : '/admin/login');
 	}
 };

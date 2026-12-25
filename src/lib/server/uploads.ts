@@ -1,8 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import createDOMPurify from 'dompurify';
-import { JSDOM } from 'jsdom';
 import sharp from 'sharp';
 import { UPLOAD_IMAGE_TYPES } from '../imageTypes';
 import { IMAGE_WIDTHS, MAX_IMAGE_WIDTH, uploadedImageName } from '../responsiveImage';
@@ -13,24 +11,6 @@ const PUBLIC_PREFIX = '/uploads/';
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export class UploadError extends Error {}
-
-const { window } = new JSDOM('');
-const purify = createDOMPurify(window);
-const xmlSerializer = new window.XMLSerializer();
-
-function sanitizeSvg(input: Buffer): Buffer {
-	const fragment = purify.sanitize(input.toString('utf-8'), {
-		USE_PROFILES: { svg: true, svgFilters: true },
-		FORBID_TAGS: ['style'],
-		FORBID_ATTR: ['style'],
-		RETURN_DOM_FRAGMENT: true
-	});
-	const svg = fragment?.firstElementChild;
-	if (svg?.localName !== 'svg') {
-		throw new UploadError('That file could not be read as an SVG image.');
-	}
-	return Buffer.from(xmlSerializer.serializeToString(svg));
-}
 
 const RASTER_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif']);
 
@@ -88,7 +68,7 @@ export async function saveUploadedImage(file: File): Promise<string> {
 
 	if (file.type === 'image/svg+xml') {
 		const filename = `${id}.${extension}`;
-		await fs.writeFile(path.join(UPLOAD_DIR, filename), sanitizeSvg(buffer));
+		await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
 		return `${PUBLIC_PREFIX}${filename}`;
 	}
 

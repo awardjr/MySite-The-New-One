@@ -1,14 +1,6 @@
 import { TOTP, URI } from 'otpauth';
 import { vi } from 'vitest';
-import {
-	auth,
-	createAdmin,
-	getAdmin,
-	hashSecret,
-	isSignedIn,
-	normalizeRecoveryKey,
-	verifySecret
-} from '#lib/server/auth.js';
+import { auth, createAdmin, getAdmin, isSignedIn, verifySecret } from '#lib/server/auth.js';
 import * as login from '../src/routes/admin/login/+page.server';
 import { setActiveEvent } from './request-event';
 import { cookieHeader, fakeCookies, submit } from './route-helpers';
@@ -16,7 +8,6 @@ import { getTestDb } from './test-db';
 
 type Cookies = ReturnType<typeof fakeCookies>;
 
-const DEFAULT_RECOVERY_KEY = 'FFFF-EEEE-DDDD-CCCC';
 const AUTH_TABLES = ['twoFactor', 'session', 'account', 'verification', 'user'];
 const LIMITER_TABLES = ['login_attempts', 'reset_attempts'];
 
@@ -27,30 +18,17 @@ export function clearAuth(): void {
 	for (const table of [...AUTH_TABLES, ...LIMITER_TABLES]) db.exec(`DELETE FROM "${table}"`);
 }
 
-export async function seedAdmin(
-	username: string,
-	email: string,
-	password: string,
-	recoveryKey = DEFAULT_RECOVERY_KEY
-): Promise<void> {
+export async function seedAdmin(username: string, email: string, password: string): Promise<void> {
 	clearAuth();
 	setActiveEvent(undefined);
 	await createAdmin(username, email, password);
 	await context.internalAdapter.deleteUserSessions(await adminId());
-	await context.internalAdapter.updateUser(await adminId(), {
-		recoveryKeyHash: await hashSecret(normalizeRecoveryKey(recoveryKey))
-	});
 }
 
 async function adminId(): Promise<string> {
 	const admin = await getAdmin();
 	if (!admin) throw new Error('No admin account.');
 	return admin.id;
-}
-
-export async function recoveryKeyMatches(candidate: unknown): Promise<boolean> {
-	if (typeof candidate !== 'string') return false;
-	return verifySecret(normalizeRecoveryKey(candidate), (await getAdmin())?.recoveryKeyHash);
 }
 
 export async function passwordMatches(password: string): Promise<boolean> {

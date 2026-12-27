@@ -7,6 +7,8 @@
 
 @custom-variant hover (&:hover, &:active);
 
+@custom-variant full-nav (@media (width >= 64rem) or ((width >= 46.5rem) and (height >= 30rem)));
+
 @custom-variant dark-theme {
 	&.dark {
 		@slot;
@@ -58,8 +60,25 @@
 	padding-left: calc(100vw - 100%);
 }
 
+@utility px-safe-* {
+	padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+	padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+@utility pb-safe-* {
+	padding-bottom: max(--spacing(--value(integer)), env(safe-area-inset-bottom));
+}
+
+@utility right-safe-* {
+	right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+@utility left-safe-* {
+	left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+}
+
 @utility skip-link {
-	@apply sr-only rounded-lg bg-primary px-4 py-2 font-medium text-primary-text focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:px-4 focus:py-2;
+	@apply sr-only rounded-lg bg-primary px-4 py-2 font-medium text-primary-text focus:not-sr-only focus:fixed focus:top-3 focus:left-safe-3 focus:z-60 focus:px-4 focus:py-2;
 }
 
 @utility card {

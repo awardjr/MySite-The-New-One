@@ -88,8 +88,8 @@
 	</div>
 {/snippet}
 
-<div class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6 md:gap-8">
-	<div class="flex shrink-0 md:hidden">
+<div class="mx-auto flex h-16 max-w-5xl items-center gap-3 px-safe-4 sm:px-safe-6 lg:gap-8">
+	<div class="flex shrink-0 full-nav:hidden">
 		<MenuButton
 			label="Toggle navigation menu"
 			navLabel="Main"
@@ -102,7 +102,7 @@
 		<a
 			href={resolve('/')}
 			onclick={closeMobileMenu}
-			class="min-w-0 truncate text-xl font-bold tracking-tight text-heading max-md:py-2 md:pb-1"
+			class="min-w-0 truncate text-xl font-bold tracking-tight text-heading py-2 full-nav:pt-0 full-nav:pb-1"
 		>
 			{siteName}
 		</a>
@@ -110,7 +110,7 @@
 
 	<nav
 		aria-label="Main"
-		class="relative hidden shrink-0 md:flex md:items-center md:gap-4"
+		class="relative hidden shrink-0 items-center gap-3 full-nav:flex lg:gap-4"
 		onmouseleave={() => (hoveredIndex = null)}
 	>
 		{#each navItems as item, i (item.href)}
@@ -122,7 +122,7 @@
 				onmouseenter={() => (hoveredIndex = i)}
 				onfocus={() => (hoveredIndex = i)}
 				onblur={() => (hoveredIndex = null)}
-				class="pb-1 text-xl transition-colors {isActive
+				class="pb-1 text-lg transition-colors lg:text-xl {isActive
 					? 'font-semibold text-heading'
 					: 'text-nav-text hover:text-nav-hover'}"
 			>
@@ -160,7 +160,7 @@
 	<nav
 		aria-label="Main"
 		transition:slide|global={{ duration: 150 }}
-		class="border-t border-chrome-border px-4 py-3 md:hidden"
+		class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-chrome-border px-safe-4 py-3 full-nav:hidden"
 	>
 		{@render mobileLinks()}
 	</nav>

@@ -36,7 +36,9 @@
 	data-save-bar
 	class="fixed inset-x-0 bottom-0 z-40 border-t border-chrome-border bg-header lg:offset-scrollbar"
 >
-	<div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+	<div
+		class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-safe-4 pt-3 pb-safe-3 sm:px-safe-6"
+	>
 		<div class="min-w-0 flex-1">
 			{#if changed && !pending && !error}
 				<p role="status" class="flex items-center gap-2 font-medium text-heading">

@@ -26,7 +26,7 @@
 	<button
 		type="button"
 		aria-label="Close expanded image"
-		class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-overlay-button text-overlay-text transition-colors hover:bg-overlay-button-hover"
+		class="absolute top-4 right-safe-4 flex h-10 w-10 items-center justify-center rounded-full bg-overlay-button text-overlay-text transition-colors hover:bg-overlay-button-hover"
 	>
 		<Fa icon={faXmark} class="h-5 w-5" />
 	</button>

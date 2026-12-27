@@ -68,7 +68,7 @@
 	</div>
 {/snippet}
 
-<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
+<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-safe-4">
 	{#if !isAuthPage}
 		<div class="flex lg:hidden">
 			<MenuButton
@@ -115,7 +115,7 @@
 	<nav
 		aria-label="Admin"
 		transition:slide|global={{ duration: 69 }}
-		class="border-t border-chrome-border px-4 py-3 lg:hidden"
+		class="border-t border-chrome-border px-safe-4 py-3 lg:hidden"
 	>
 		{@render mobileMenu()}
 	</nav>

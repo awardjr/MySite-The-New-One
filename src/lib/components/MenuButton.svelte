@@ -41,7 +41,7 @@
 		</summary>
 		<nav
 			aria-label={navLabel}
-			class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-chrome-border bg-header px-4 py-3"
+			class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-chrome-border bg-header px-safe-4 py-3"
 		>
 			{@render menu()}
 		</nav>

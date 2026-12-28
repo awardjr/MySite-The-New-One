@@ -43,8 +43,9 @@
 
 	<div class="mt-8 max-w-3xl space-y-8 text-lg leading-relaxed text-copy">
 		<p>
-			Some components of the site were created by other people. Here's a list with links and license
-			information.
+			Some components of the site were created by others and have licenses that require including a
+			copy, that honestly many don't follow. Also I like acknowledging things I like, such as this
+			font.
 		</p>
 
 		{#each credits as credit (credit.title)}
